@@ -4,7 +4,7 @@
 > *"Every Transaction. Every Alert. More Awareness."*
 
 Repository: `https://github.com/tantragroupofcompany/ALERT-TANTRA-APP`  
-Current Milestone: **PART 1 — Foundation, Architecture, Database, Auth & Security Foundation**
+Current Milestone: **PART 2 — Customer Registration, Login, OTP Verification & Account Security** (builds on Part 1 `bfa3eaa3ff64f57997c5f3f1e2a2cba93863f7e2`)
 
 ---
 
@@ -12,7 +12,7 @@ Current Milestone: **PART 1 — Foundation, Architecture, Database, Auth & Secur
 
 - ALERT TANTRA is an **independent transaction notification platform**, **not** a PhonePe/Google Pay clone or payment wallet.
 - Mobile number alone **cannot** provide access to bank transactions.
-- Live bank, UPI, PSP, and Account Aggregator (AA) integrations are **NOT active in Part 1**.
+- Live bank, UPI, PSP, and Account Aggregator (AA) integrations are **NOT active in Part 1 or Part 2**.
 - Account Aggregator access is consent-based and is **not** guaranteed real-time event delivery.
 - Any future optional Android Notification Listener must be user-authorized and labelled as app-notification-derived (not bank-verified).
 - iOS relies strictly on authorized partner events.
@@ -124,5 +124,19 @@ See [`docs/PART-01-API.md`](docs/PART-01-API.md) for the complete endpoint refer
 - [Database Design](docs/PART-01-DATABASE.md)
 - [Security Foundation](docs/PART-01-SECURITY.md)
 - [API Reference](docs/PART-01-API.md)
-- [Test Report](docs/PART-01-TEST-REPORT.md)
+- [Test Report (Part 1)](docs/PART-01-TEST-REPORT.md)
 - [10-Part Development Roadmap](docs/10-PART-DEVELOPMENT-ROADMAP.md)
+- [Part 2 — Authentication](docs/PART-02-AUTHENTICATION.md)
+- [Part 2 — OTP System & SMS Provider](docs/PART-02-OTP-SYSTEM.md)
+- [Part 2 — Device & Session Management](docs/PART-02-DEVICE-MANAGEMENT.md)
+- [Part 2 — Security Implementation](docs/PART-02-SECURITY-IMPLEMENTATION.md)
+- [Part 2 — API Documentation](docs/PART-02-API-DOCUMENTATION.md)
+- [Part 2 — Test Report](docs/PART-02-TEST-REPORT.md)
+
+---
+
+## SMS / OTP Configuration (Part 2)
+
+- Default: `SMS_PROVIDER=none` and `DEV_OTP_MODE=false` (never pretends an SMS was delivered).
+- Local testing only: `SMS_PROVIDER=dev_memory` and `DEV_OTP_MODE=true`. Startup env validation **hard-blocks** both values when `NODE_ENV=production`.
+- Production providers (`twilio`, `msg91`, `aws_sns`) are abstracted behind `SmsOtpDispatcher` in `apps/api/src/auth/sms-provider.ts` and require authorized credentials and DLT templates before enabling live traffic.

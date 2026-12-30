@@ -8,6 +8,7 @@ import { SecurityModule } from './security/security.module';
 import { AuditModule } from './audit/audit.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
+import { CustomerModule } from './customer/customer.module';
 import { UsersModule } from './users/users.module';
 import { BanksModule } from './banks/banks.module';
 import { ConsentsModule } from './consents/consents.module';
@@ -37,6 +38,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     AuditModule,
     HealthModule,
     AuthModule,
+    CustomerModule,
     UsersModule,
     BanksModule,
     ConsentsModule,

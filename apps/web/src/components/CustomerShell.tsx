@@ -77,7 +77,14 @@ export function CustomerShell({
                 ['Mobile', '/app/mobile'],
                 ['OTP', '/app/verify-otp'],
                 ['Login', '/app/login'],
+                ['Forgot', '/app/forgot-password'],
+                ['Reset', '/app/reset-password'],
                 ['Recovery', '/app/recovery'],
+                ['Edit Profile', '/app/profile/edit'],
+                ['Devices', '/app/devices'],
+                ['Sessions', '/app/sessions'],
+                ['Logins', '/app/login-history'],
+                ['Deletion', '/app/account-deletion'],
               ].map(([name, href]) => (
                 <Link
                   key={href}

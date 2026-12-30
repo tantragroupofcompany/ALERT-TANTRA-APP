@@ -16,6 +16,7 @@ import {
 } from './security/security.module';
 import { AuditService } from './audit/audit.module';
 import { AuthService } from './auth/auth.module';
+import { SmsOtpDispatcher } from './auth/sms-provider';
 import { CorporateService } from './corporate/corporate.module';
 import { PlaceholderBankPartnerAdapter } from './banks/banks.module';
 import { PlaceholderPushNotificationAdapter } from './notifications/notifications.module';
@@ -150,10 +151,14 @@ describe('AuthService OTP verification & session management', () => {
           if (rec) Object.assign(rec, data);
           return rec;
         }),
+        updateMany: vi.fn(async () => ({ count: 0 })),
       },
       userSession: {
         create: vi.fn(async ({ data }) => ({ id: 'session-uuid-1', ...data })),
         updateMany: vi.fn(async () => ({ count: 1 })),
+      },
+      loginHistory: {
+        create: vi.fn(async ({ data }) => data),
       },
       auditLog: {
         create: vi.fn(async ({ data }) => {
@@ -168,7 +173,8 @@ describe('AuthService OTP verification & session management', () => {
 
     const audit = new AuditService(mockPrisma);
     const secEvents = new SecurityEventService(mockPrisma);
-    const authService = new AuthService(mockPrisma, env, crypto, jwt, audit, secEvents);
+    const sms = new SmsOtpDispatcher(env);
+    const authService = new AuthService(mockPrisma, env, crypto, jwt, audit, secEvents, sms);
 
     const reg = await authService.registerCustomer({
       fullName: 'Priya Verma',
@@ -184,7 +190,7 @@ describe('AuthService OTP verification & session management', () => {
       mobileNumber: '+919876543210',
       purpose: 'REGISTRATION',
     });
-    expect(otpRes.deliveryStatus).toBe('PROVIDER_NOT_CONFIGURED_IN_PART_1');
+    expect(otpRes.deliveryStatus).toBe('PROVIDER_NOT_CONFIGURED');
     expect(JSON.stringify(otpRes)).not.toMatch(/\b\d{6}\b/);
 
     // Immediate resend must be blocked by cooldown

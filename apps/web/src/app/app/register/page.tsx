@@ -16,7 +16,8 @@ export default function RegisterScreen() {
         <SurfaceCard>
           <h1 className="text-xl font-bold text-white">Create Customer Account</h1>
           <p className="mt-1 text-xs text-slate-400">
-            Minimum personal information required. We never ask for bank passwords or UPI PINs.
+            Minimum personal information required. We never ask for Aadhaar, PAN, bank passwords,
+            or UPI PINs.
           </p>
           <form
             className="mt-5 space-y-4"
@@ -38,18 +39,33 @@ export default function RegisterScreen() {
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
               />
             </div>
-            <div>
-              <label htmlFor="reg-mobile" className="block text-xs font-medium text-slate-300 mb-1">
-                Indian Mobile Number
-              </label>
-              <input
-                id="reg-mobile"
-                type="tel"
-                required
-                pattern="^(\+91)?[6-9]\d{9}$"
-                placeholder="+919876543210"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
-              />
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label htmlFor="reg-cc" className="block text-xs font-medium text-slate-300 mb-1">
+                  Code
+                </label>
+                <input
+                  id="reg-cc"
+                  type="text"
+                  defaultValue="+91"
+                  required
+                  pattern="^\+\d{1,4}$"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                />
+              </div>
+              <div className="col-span-2">
+                <label htmlFor="reg-mobile" className="block text-xs font-medium text-slate-300 mb-1">
+                  Mobile Number
+                </label>
+                <input
+                  id="reg-mobile"
+                  type="tel"
+                  required
+                  pattern="^(\+91)?[6-9]\d{9}$"
+                  placeholder="9876543210"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                />
+              </div>
             </div>
             <div>
               <label htmlFor="reg-email" className="block text-xs font-medium text-slate-300 mb-1">
@@ -62,9 +78,21 @@ export default function RegisterScreen() {
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
               />
             </div>
+            <div>
+              <label htmlFor="reg-pass" className="block text-xs font-medium text-slate-300 mb-1">
+                Password (Optional — min 12 chars with upper, lower, digit, symbol)
+              </label>
+              <input
+                id="reg-pass"
+                type="password"
+                minLength={12}
+                placeholder="Optional strong password"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
             <label className="flex items-start gap-2.5 text-xs text-slate-300">
               <input type="checkbox" required className="mt-0.5 accent-emerald-500" />
-              <span>I accept the Terms of Service and Privacy Policy.</span>
+              <span>I accept the Terms & Conditions and Privacy Policy.</span>
             </label>
             <label className="flex items-start gap-2.5 text-xs text-slate-300">
               <input type="checkbox" required className="mt-0.5 accent-emerald-500" />
@@ -79,12 +107,12 @@ export default function RegisterScreen() {
           </form>
           {submitted && (
             <div className="mt-4 space-y-2">
-              <PartOneNoticeBanner text="Registration form validated. Connect PostgreSQL and SMS gateway in Part 2 to activate POST /api/v1/auth/register." />
+              <PartOneNoticeBanner text="Registration form validated for POST /api/v1/auth/register. Configure PostgreSQL and an authorized SMS provider for live OTP delivery." />
               <Link
                 href="/app/verify-otp"
                 className="block text-center text-xs font-semibold text-emerald-400 hover:underline"
               >
-                Proceed to OTP Screen UI →
+                Proceed to OTP Verification Screen →
               </Link>
             </div>
           )}

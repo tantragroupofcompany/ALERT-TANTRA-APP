@@ -3,9 +3,9 @@ import { BRAND, COMPLIANCE_DISCLOSURES } from '@alert-tantra/shared';
 /**
  * ALERT TANTRA Mobile Foundation (React Native + TypeScript target).
  *
- * Defines the canonical 15-screen navigation map, platform-specific alert source
- * policy (Android optional listener vs iOS authorized-partner-only), and push
- * token registration contract for Part 2+ native Expo/RN builds.
+ * Part 2 adds full customer authentication, recovery, device, session,
+ * security center, login history, and account deletion screens while
+ * preserving Part 1 alert-source policies.
  */
 
 export const MOBILE_SCREENS = [
@@ -15,14 +15,21 @@ export const MOBILE_SCREENS = [
   'MobileNumber',
   'OtpVerification',
   'Login',
+  'ForgotPassword',
+  'PasswordReset',
   'AccountRecovery',
   'CustomerDashboard',
   'BankAccounts',
   'TransactionHistory',
   'Notifications',
   'Subscription',
-  'Profile',
-  'SecuritySettings',
+  'CustomerProfile',
+  'EditProfile',
+  'SecurityCenter',
+  'DeviceManagement',
+  'ActiveSessions',
+  'LoginHistory',
+  'AccountDeletionRequest',
   'HelpSupport',
 ] as const;
 
@@ -45,10 +52,18 @@ export const PLATFORM_ALERT_POLICY = {
   },
 } as const;
 
+export const MOBILE_SECURITY_POLICY = {
+  biometricStorageOnServerAllowed: false,
+  useOsNativeBiometricApis: true,
+  storePlaintextTokensInUrls: false,
+  requiresSecureKeystoreOrKeychain: true,
+} as const;
+
 export const MOBILE_APP_META = {
   name: BRAND.name,
   tagline: BRAND.tagline,
-  version: BRAND.appVersion,
+  version: '0.2.0',
   screens: MOBILE_SCREENS,
   policies: PLATFORM_ALERT_POLICY,
+  securityPolicy: MOBILE_SECURITY_POLICY,
 } as const;

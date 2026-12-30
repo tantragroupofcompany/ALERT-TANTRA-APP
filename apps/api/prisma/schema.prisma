@@ -166,30 +166,85 @@ enum WebhookProcessingStatus {
   DUPLICATE
 }
 
+enum DeviceType {
+  MOBILE
+  TABLET
+  DESKTOP
+  WEB
+}
+
+enum LoginMethod {
+  OTP
+  PASSWORD
+  REFRESH_TOKEN
+}
+
+enum AccountRecoveryStatus {
+  PENDING
+  VERIFIED
+  COMPLETED
+  EXPIRED
+  LOCKED
+}
+
+enum DeletionRequestStatus {
+  REQUESTED
+  IDENTITY_VERIFIED
+  IN_REVIEW
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum DataRequestType {
+  ACCESS_EXPORT
+  CORRECTION
+  ERASURE_INQUIRY
+  CONSENT_COPY
+}
+
+enum DataRequestStatus {
+  SUBMITTED
+  IN_REVIEW
+  COMPLETED
+  REJECTED
+}
+
 // ----------------------------------------------------------------------------
 // 1-5. Customer Identity, Devices, Sessions & OTP Verification
 // ----------------------------------------------------------------------------
 
 model User {
-  id                  String      @id @default(uuid()) @db.Uuid
-  mobileNumber        String      @unique @map("mobile_number") @db.VarChar(20)
-  email               String?     @unique @db.VarChar(180)
-  passwordHash        String?     @map("password_hash") @db.VarChar(255)
-  status              UserStatus  @default(PENDING_VERIFICATION)
-  mobileVerifiedAt    DateTime?   @map("mobile_verified_at")
-  emailVerifiedAt     DateTime?   @map("email_verified_at")
-  failedLoginAttempts Int         @default(0) @map("failed_login_attempts")
-  lockedUntil         DateTime?   @map("locked_until")
-  lastLoginAt         DateTime?   @map("last_login_at")
-  acceptedTermsAt     DateTime?   @map("accepted_terms_at")
-  acceptedDisclosureAt DateTime?  @map("accepted_disclosure_at")
-  createdAt           DateTime    @default(now()) @map("created_at")
-  updatedAt           DateTime    @updatedAt @map("updated_at")
+  id                            String      @id @default(uuid()) @db.Uuid
+  countryCode                   String      @default("+91") @map("country_code") @db.VarChar(6)
+  mobileNumber                  String      @unique @map("mobile_number") @db.VarChar(20)
+  email                         String?     @unique @db.VarChar(180)
+  passwordHash                  String?     @map("password_hash") @db.VarChar(255)
+  status                        UserStatus  @default(PENDING_VERIFICATION)
+  mobileVerifiedAt              DateTime?   @map("mobile_verified_at")
+  emailVerifiedAt               DateTime?   @map("email_verified_at")
+  failedLoginAttempts           Int         @default(0) @map("failed_login_attempts")
+  lockedUntil                   DateTime?   @map("locked_until")
+  lastLoginAt                   DateTime?   @map("last_login_at")
+  acceptedTermsAt               DateTime?   @map("accepted_terms_at")
+  privacyPolicyAcceptedAt       DateTime?   @map("privacy_policy_accepted_at")
+  acceptedDisclosureAt          DateTime?   @map("accepted_disclosure_at")
+  biometricEnabled              Boolean     @default(false) @map("biometric_enabled")
+  additionalVerificationEnabled Boolean     @default(false) @map("additional_verification_enabled")
+  deletedAt                     DateTime?   @map("deleted_at")
+  createdAt                     DateTime    @default(now()) @map("created_at")
+  updatedAt                     DateTime    @updatedAt @map("updated_at")
 
   profile             UserProfile?
   devices             UserDevice[]
   sessions            UserSession[]
   otpVerifications    OtpVerification[]
+  loginHistory        LoginHistory[]
+  accountRecoveries   AccountRecovery[]
+  deletionRequests    AccountDeletionRequest[]
+  dataRequests        DataRequest[]
+  userConsents        UserConsent[]
+  pushTokens          PushNotificationToken[]
   linkedAccounts      LinkedBankAccount[]
   consents            AccountConsent[]
   transactions        Transaction[]
@@ -210,6 +265,7 @@ model UserProfile {
   userId            String   @unique @map("user_id") @db.Uuid
   fullName          String   @map("full_name") @db.VarChar(120)
   preferredLanguage String   @default("en-IN") @map("preferred_language") @db.VarChar(10)
+  countryCode       String   @default("IN") @map("country_code") @db.VarChar(6)
   timezone          String   @default("Asia/Kolkata") @db.VarChar(60)
   avatarUrl         String?  @map("avatar_url") @db.VarChar(500)
   createdAt         DateTime @default(now()) @map("created_at")
@@ -221,24 +277,28 @@ model UserProfile {
 }
 
 model UserDevice {
-  id                         String         @id @default(uuid()) @db.Uuid
-  userId                     String         @map("user_id") @db.Uuid
-  deviceFingerprintHash      String         @map("device_fingerprint_hash") @db.VarChar(128)
-  deviceName                 String         @map("device_name") @db.VarChar(120)
-  platform                   DevicePlatform
-  osVersion                  String?        @map("os_version") @db.VarChar(40)
-  appVersion                 String?        @map("app_version") @db.VarChar(40)
-  pushToken                  String?        @map("push_token") @db.VarChar(512)
-  androidListenerAuthorized  Boolean        @default(false) @map("android_listener_authorized")
-  isTrusted                  Boolean        @default(false) @map("is_trusted")
-  isActive                   Boolean        @default(true) @map("is_active")
-  lastSeenAt                 DateTime       @default(now()) @map("last_seen_at")
-  revokedAt                  DateTime?      @map("revoked_at")
-  createdAt                  DateTime       @default(now()) @map("created_at")
-  updatedAt                  DateTime       @updatedAt @map("updated_at")
+  id                        String         @id @default(uuid()) @db.Uuid
+  userId                    String         @map("user_id") @db.Uuid
+  deviceFingerprintHash     String         @map("device_fingerprint_hash") @db.VarChar(128)
+  deviceName                String         @map("device_name") @db.VarChar(120)
+  deviceType                DeviceType     @default(MOBILE) @map("device_type")
+  platform                  DevicePlatform
+  osVersion                 String?        @map("os_version") @db.VarChar(40)
+  appVersion                String?        @map("app_version") @db.VarChar(40)
+  pushToken                 String?        @map("push_token") @db.VarChar(512)
+  androidListenerAuthorized Boolean        @default(false) @map("android_listener_authorized")
+  isTrusted                 Boolean        @default(false) @map("is_trusted")
+  isActive                  Boolean        @default(true) @map("is_active")
+  registeredAt              DateTime       @default(now()) @map("registered_at")
+  lastSeenAt                DateTime       @default(now()) @map("last_seen_at")
+  revokedAt                 DateTime?      @map("revoked_at")
+  createdAt                 DateTime       @default(now()) @map("created_at")
+  updatedAt                 DateTime       @updatedAt @map("updated_at")
 
-  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  sessions UserSession[]
+  user         User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessions     UserSession[]
+  loginHistory LoginHistory[]
+  pushTokens   PushNotificationToken[]
 
   @@unique([userId, deviceFingerprintHash])
   @@index([userId, isActive])
@@ -252,6 +312,7 @@ model UserSession {
   refreshTokenHash String    @unique @map("refresh_token_hash") @db.VarChar(128)
   ipAddressMasked  String?   @map("ip_address_masked") @db.VarChar(64)
   userAgent        String?   @map("user_agent") @db.VarChar(300)
+  lastActiveAt     DateTime  @default(now()) @map("last_active_at")
   expiresAt        DateTime  @map("expires_at")
   revokedAt        DateTime? @map("revoked_at")
   revokeReason     String?   @map("revoke_reason") @db.VarChar(120)
@@ -284,6 +345,112 @@ model OtpVerification {
   @@index([mobileNumber, purpose, status])
   @@index([expiresAt])
   @@map("otp_verifications")
+}
+
+model LoginHistory {
+  id              String      @id @default(uuid()) @db.Uuid
+  userId          String      @map("user_id") @db.Uuid
+  deviceId        String?     @map("device_id") @db.Uuid
+  method          LoginMethod
+  outcome         String      @db.VarChar(30)
+  isNewDevice     Boolean     @default(false) @map("is_new_device")
+  ipAddressMasked String?     @map("ip_address_masked") @db.VarChar(64)
+  userAgent       String?     @map("user_agent") @db.VarChar(300)
+  failureReason   String?     @map("failure_reason") @db.VarChar(120)
+  createdAt       DateTime    @default(now()) @map("created_at")
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device UserDevice? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@map("login_history")
+}
+
+model AccountRecovery {
+  id           String                @id @default(uuid()) @db.Uuid
+  userId       String?               @map("user_id") @db.Uuid
+  mobileNumber String                @map("mobile_number") @db.VarChar(20)
+  status       AccountRecoveryStatus @default(PENDING)
+  attemptCount Int                   @default(0) @map("attempt_count")
+  expiresAt    DateTime              @map("expires_at")
+  completedAt  DateTime?             @map("completed_at")
+  createdAt    DateTime              @default(now()) @map("created_at")
+  updatedAt    DateTime              @updatedAt @map("updated_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([mobileNumber, status])
+  @@index([expiresAt])
+  @@map("account_recoveries")
+}
+
+model AccountDeletionRequest {
+  id                   String                @id @default(uuid()) @db.Uuid
+  userId               String                @map("user_id") @db.Uuid
+  reason               String                @db.VarChar(500)
+  status               DeletionRequestStatus @default(REQUESTED)
+  identityVerifiedAt   DateTime?             @map("identity_verified_at")
+  retentionPolicyNote  String                @map("retention_policy_note") @db.VarChar(400)
+  scheduledDeletionAt  DateTime?             @map("scheduled_deletion_at")
+  completedAt          DateTime?             @map("completed_at")
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("account_deletion_requests")
+}
+
+model DataRequest {
+  id           String            @id @default(uuid()) @db.Uuid
+  userId       String            @map("user_id") @db.Uuid
+  requestType  DataRequestType   @map("request_type")
+  status       DataRequestStatus @default(SUBMITTED)
+  details      String?           @db.VarChar(1000)
+  resolvedAt   DateTime?         @map("resolved_at")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("data_requests")
+}
+
+model UserConsent {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  consentType     String    @map("consent_type") @db.VarChar(60)
+  policyVersion   String    @default("v1.0") @map("policy_version") @db.VarChar(20)
+  accepted        Boolean
+  ipAddressMasked String?   @map("ip_address_masked") @db.VarChar(64)
+  acceptedAt      DateTime  @default(now()) @map("accepted_at")
+  revokedAt       DateTime? @map("revoked_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, consentType])
+  @@map("user_consents")
+}
+
+model PushNotificationToken {
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  deviceId   String?        @map("device_id") @db.Uuid
+  platform   DevicePlatform
+  tokenHash  String         @unique @map("token_hash") @db.VarChar(128)
+  isActive   Boolean        @default(true) @map("is_active")
+  rotatedAt  DateTime?      @map("rotated_at")
+  revokedAt  DateTime?      @map("revoked_at")
+  createdAt  DateTime       @default(now()) @map("created_at")
+  updatedAt  DateTime       @updatedAt @map("updated_at")
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device UserDevice? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isActive])
+  @@map("push_notification_tokens")
 }
 
 // ----------------------------------------------------------------------------
