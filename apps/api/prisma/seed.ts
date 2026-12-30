@@ -1,4 +1,4 @@
-import { PrismaClient, IntegrationStatus } from '@prisma/client';
+import { PrismaClient, IntegrationStatus, BankAvailabilityStatus } from '@prisma/client';
 import {
   CORPORATE_ROLES,
   CORPORATE_ROLE_DEFINITIONS,
@@ -68,29 +68,65 @@ async function main() {
     }
   }
 
-  // 3. Seed Reference Bank Directory (all explicitly NOT_CONFIGURED — zero fake live links!)
-  const banks = [
-    { code: 'SBI', name: 'State Bank of India', shortName: 'SBI' },
-    { code: 'HDFC', name: 'HDFC Bank', shortName: 'HDFC' },
-    { code: 'ICICI', name: 'ICICI Bank', shortName: 'ICICI' },
-    { code: 'AXIS', name: 'Axis Bank', shortName: 'Axis' },
-    { code: 'KOTAK', name: 'Kotak Mahindra Bank', shortName: 'Kotak' },
-    { code: 'PNB', name: 'Punjab National Bank', shortName: 'PNB' },
-    { code: 'BOB', name: 'Bank of Baroda', shortName: 'BoB' },
-    { code: 'CANARA', name: 'Canara Bank', shortName: 'Canara' },
+  // 3. Seed Bank Categories & Categorized Reference Bank Directory
+  // IMPORTANT: ZERO banks are falsely marked AVAILABLE — awaiting authorized agreements.
+  const categories = [
+    { code: 'PUBLIC_SECTOR', displayName: 'Public Sector Banks', displayOrder: 1 },
+    { code: 'PRIVATE_SECTOR', displayName: 'Private Sector Banks', displayOrder: 2 },
+    { code: 'SMALL_FINANCE', displayName: 'Small Finance Banks', displayOrder: 3 },
+    { code: 'PAYMENTS_BANK', displayName: 'Payments Banks', displayOrder: 4 },
+    { code: 'COOPERATIVE', displayName: 'Cooperative Banks', displayOrder: 5 },
+    { code: 'OTHER_FI', displayName: 'Other Financial Institutions', displayOrder: 6 },
   ];
 
+  const categoryIds = new Map<string, string>();
+  for (const cat of categories) {
+    const saved = await prisma.bankCategory.upsert({
+      where: { code: cat.code },
+      update: { displayName: cat.displayName, displayOrder: cat.displayOrder },
+      create: cat,
+    });
+    categoryIds.set(cat.code, saved.id);
+  }
+
+  const banks = [
+    { code: 'SBI', name: 'State Bank of India', shortName: 'SBI', category: 'PUBLIC_SECTOR', status: BankAvailabilityStatus.INTEGRATION_PENDING },
+    { code: 'PNB', name: 'Punjab National Bank', shortName: 'PNB', category: 'PUBLIC_SECTOR', status: BankAvailabilityStatus.INTEGRATION_PENDING },
+    { code: 'BOB', name: 'Bank of Baroda', shortName: 'BoB', category: 'PUBLIC_SECTOR', status: BankAvailabilityStatus.COMING_SOON },
+    { code: 'CANARA', name: 'Canara Bank', shortName: 'Canara', category: 'PUBLIC_SECTOR', status: BankAvailabilityStatus.COMING_SOON },
+    { code: 'HDFC', name: 'HDFC Bank', shortName: 'HDFC', category: 'PRIVATE_SECTOR', status: BankAvailabilityStatus.INTEGRATION_PENDING },
+    { code: 'ICICI', name: 'ICICI Bank', shortName: 'ICICI', category: 'PRIVATE_SECTOR', status: BankAvailabilityStatus.INTEGRATION_PENDING },
+    { code: 'AXIS', name: 'Axis Bank', shortName: 'Axis', category: 'PRIVATE_SECTOR', status: BankAvailabilityStatus.INTEGRATION_PENDING },
+    { code: 'KOTAK', name: 'Kotak Mahindra Bank', shortName: 'Kotak', category: 'PRIVATE_SECTOR', status: BankAvailabilityStatus.COMING_SOON },
+    { code: 'AU_SFB', name: 'AU Small Finance Bank', shortName: 'AU SFB', category: 'SMALL_FINANCE', status: BankAvailabilityStatus.COMING_SOON },
+    { code: 'EQUITAS', name: 'Equitas Small Finance Bank', shortName: 'Equitas', category: 'SMALL_FINANCE', status: BankAvailabilityStatus.NOT_SUPPORTED },
+    { code: 'AIRTEL_PB', name: 'Airtel Payments Bank', shortName: 'Airtel PB', category: 'PAYMENTS_BANK', status: BankAvailabilityStatus.COMING_SOON },
+    { code: 'IPPB', name: 'India Post Payments Bank', shortName: 'IPPB', category: 'PAYMENTS_BANK', status: BankAvailabilityStatus.NOT_SUPPORTED },
+    { code: 'SARASWAT', name: 'Saraswat Cooperative Bank', shortName: 'Saraswat', category: 'COOPERATIVE', status: BankAvailabilityStatus.NOT_SUPPORTED },
+  ];
+
+  const now = new Date();
   for (const b of banks) {
     await prisma.bank.upsert({
       where: { code: b.code },
       update: {
         name: b.name,
         shortName: b.shortName,
+        categoryId: categoryIds.get(b.category),
+        availabilityStatus: b.status,
+        supportedIntegration: 'AA_PARTNER_PENDING',
+        lastStatusUpdatedAt: now,
       },
       create: {
-        ...b,
+        code: b.code,
+        name: b.name,
+        shortName: b.shortName,
+        categoryId: categoryIds.get(b.category),
         countryCode: 'IN',
         integrationStatus: IntegrationStatus.NOT_CONFIGURED,
+        availabilityStatus: b.status,
+        supportedIntegration: 'AA_PARTNER_PENDING',
+        lastStatusUpdatedAt: now,
         supportsAa: false,
         supportsWebhook: false,
       },

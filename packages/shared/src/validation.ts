@@ -196,3 +196,105 @@ export type CreateDataRequestInput = z.infer<typeof createDataRequestSchema>;
 export type UpdateAlertPreferencesInput = z.infer<typeof updateAlertPreferencesSchema>;
 export type CreateSupportTicketInput = z.infer<typeof createSupportTicketSchema>;
 export type CorporateLoginInput = z.infer<typeof corporateLoginSchema>;
+
+// ----------------------------------------------------------------------------
+// Part 3 — Bank Directory, Account Linking & Consent Management Schemas
+// ----------------------------------------------------------------------------
+
+export const bankCategoryCodeSchema = z.enum([
+  'PUBLIC_SECTOR',
+  'PRIVATE_SECTOR',
+  'SMALL_FINANCE',
+  'PAYMENTS_BANK',
+  'COOPERATIVE',
+  'OTHER_FI',
+]);
+
+export const bankAvailabilityStatusSchema = z.enum([
+  'AVAILABLE',
+  'INTEGRATION_PENDING',
+  'COMING_SOON',
+  'TEMPORARILY_UNAVAILABLE',
+  'NOT_SUPPORTED',
+]);
+
+export const bankDirectoryQuerySchema = z.object({
+  q: z.string().trim().max(80).optional(),
+  category: bankCategoryCodeSchema.optional(),
+  status: bankAvailabilityStatusSchema.optional(),
+});
+
+export const startAccountDiscoverySchema = z.object({
+  bankId: z.string().uuid('bankId must be a valid UUID'),
+  useSandboxPreview: z.boolean().optional().default(false),
+});
+
+export const linkBankAccountSchema = z.object({
+  bankId: z.string().uuid('bankId must be a valid UUID'),
+  discoveryRequestId: z.string().uuid().optional(),
+  externalAccountRef: z.string().trim().min(4).max(128),
+  maskedAccountNumber: z
+    .string()
+    .trim()
+    .regex(/^X+[-\sX]*\d{4}$/, 'Account number must be strictly masked (e.g., XXXX-XXXX-1234)'),
+  accountType: z.enum(['SAVINGS', 'CURRENT', 'OTHER']).default('SAVINGS'),
+  accountNickname: z.string().trim().min(1).max(80).optional(),
+  consentId: z.string().uuid().optional(),
+});
+
+export const unlinkBankAccountSchema = z.object({
+  reason: z.string().trim().min(5).max(300).optional(),
+  confirmUnlink: z.literal(true, {
+    errorMap: () => ({ message: 'Please confirm that you want to unlink this account.' }),
+  }),
+});
+
+export const createConsentSchema = z.object({
+  bankId: z.string().uuid(),
+  linkedBankAccountId: z.string().uuid().optional(),
+  consentType: z
+    .enum(['TRANSACTION_ALERTS_AA', 'BANK_WEBHOOK_ALERTS', 'PSP_EVENT_ALERTS'])
+    .default('TRANSACTION_ALERTS_AA'),
+  purposeText: z.string().trim().min(10).max(500),
+  dataUsageDescription: z.string().trim().min(10).max(500),
+  dataCategories: z
+    .array(z.enum(['TRANSACTION_SUMMARY', 'DEBIT_CREDIT_EVENTS', 'ACCOUNT_METADATA']))
+    .min(1, 'Select at least one data category'),
+  frequency: z.enum(['ON_EVENT', 'HOURLY', 'DAILY', 'ON_DEMAND']).default('ON_DEMAND'),
+  expiresInDays: z.coerce.number().int().min(1).max(365).default(90),
+  partnerCode: z.string().trim().min(2).max(60).optional(),
+});
+
+export const approveConsentSchema = z.object({
+  explicitApproval: z.literal(true, {
+    errorMap: () => ({
+      message: 'Explicit customer authorization is required. Consent cannot be preselected.',
+    }),
+  }),
+});
+
+export const rejectConsentSchema = z.object({
+  reason: z.string().trim().max(300).optional(),
+});
+
+export const renewConsentSchema = z.object({
+  extendDays: z.coerce.number().int().min(7).max(365).default(90),
+  explicitApproval: z.literal(true, {
+    errorMap: () => ({ message: 'Explicit customer approval is required to renew consent.' }),
+  }),
+});
+
+export const updateBankAvailabilitySchema = z.object({
+  availabilityStatus: bankAvailabilityStatusSchema,
+  reason: z.string().trim().min(5).max(300),
+});
+
+export type BankDirectoryQuery = z.infer<typeof bankDirectoryQuerySchema>;
+export type StartAccountDiscoveryInput = z.infer<typeof startAccountDiscoverySchema>;
+export type LinkBankAccountInput = z.infer<typeof linkBankAccountSchema>;
+export type UnlinkBankAccountInput = z.infer<typeof unlinkBankAccountSchema>;
+export type CreateConsentInput = z.infer<typeof createConsentSchema>;
+export type ApproveConsentInput = z.infer<typeof approveConsentSchema>;
+export type RejectConsentInput = z.infer<typeof rejectConsentSchema>;
+export type RenewConsentInput = z.infer<typeof renewConsentSchema>;
+export type UpdateBankAvailabilityInput = z.infer<typeof updateBankAvailabilitySchema>;

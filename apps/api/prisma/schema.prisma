@@ -66,12 +66,53 @@ enum BankAccountStatus {
 }
 
 enum ConsentStatus {
+  DRAFT
   PENDING
   ACTIVE
   PAUSED
   EXPIRED
   REVOKED
   REJECTED
+  FAILED
+}
+
+enum BankAvailabilityStatus {
+  AVAILABLE
+  INTEGRATION_PENDING
+  COMING_SOON
+  TEMPORARILY_UNAVAILABLE
+  NOT_SUPPORTED
+}
+
+enum DiscoveryStatus {
+  PENDING
+  DISCOVERED
+  FAILED
+  NOT_SUPPORTED
+}
+
+enum LinkRequestStatus {
+  INITIATED
+  PENDING_PROVIDER
+  PENDING_CONSENT
+  LINKED_SANDBOX
+  LINKED_ACTIVE
+  FAILED
+  CANCELLED
+}
+
+enum SyncJobStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  SKIPPED
+}
+
+enum UnlinkRequestStatus {
+  REQUESTED
+  COMPLETED
+  FAILED
 }
 
 enum TransactionDirection {
@@ -245,6 +286,9 @@ model User {
   dataRequests        DataRequest[]
   userConsents        UserConsent[]
   pushTokens          PushNotificationToken[]
+  discoveryRequests   AccountDiscoveryRequest[]
+  linkRequests        BankAccountLinkRequest[]
+  unlinkRequests      AccountUnlinkRequest[]
   linkedAccounts      LinkedBankAccount[]
   consents            AccountConsent[]
   transactions        Transaction[]
@@ -457,26 +501,87 @@ model PushNotificationToken {
 // 6-12. Banks, Partners, Linked Accounts, Consents & Payment Apps
 // ----------------------------------------------------------------------------
 
-model Bank {
-  id                String            @id @default(uuid()) @db.Uuid
-  code              String            @unique @db.VarChar(32)
-  name              String            @db.VarChar(150)
-  shortName         String            @map("short_name") @db.VarChar(50)
-  countryCode       String            @default("IN") @map("country_code") @db.VarChar(2)
-  logoUrl           String?           @map("logo_url") @db.VarChar(500)
-  integrationStatus IntegrationStatus @default(NOT_CONFIGURED) @map("integration_status")
-  supportsAa        Boolean           @default(false) @map("supports_aa")
-  supportsWebhook   Boolean           @default(false) @map("supports_webhook")
-  isActive          Boolean           @default(true) @map("is_active")
-  createdAt         DateTime          @default(now()) @map("created_at")
-  updatedAt         DateTime          @updatedAt @map("updated_at")
+model BankCategory {
+  id           String   @id @default(uuid()) @db.Uuid
+  code         String   @unique @db.VarChar(40)
+  displayName  String   @map("display_name") @db.VarChar(80)
+  description  String?  @db.VarChar(250)
+  displayOrder Int      @default(100) @map("display_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
 
-  bankPartners   BankPartner[]
-  linkedAccounts LinkedBankAccount[]
-  transactions   Transaction[]
+  banks Bank[]
+
+  @@map("bank_categories")
+}
+
+model Bank {
+  id                     String                 @id @default(uuid()) @db.Uuid
+  code                   String                 @unique @db.VarChar(32)
+  name                   String                 @db.VarChar(150)
+  shortName              String                 @map("short_name") @db.VarChar(50)
+  categoryId             String?                @map("category_id") @db.Uuid
+  countryCode            String                 @default("IN") @map("country_code") @db.VarChar(2)
+  logoUrl                String?                @map("logo_url") @db.VarChar(500)
+  integrationStatus      IntegrationStatus      @default(NOT_CONFIGURED) @map("integration_status")
+  availabilityStatus     BankAvailabilityStatus @default(INTEGRATION_PENDING) @map("availability_status")
+  supportedIntegration   String?                @map("supported_integration") @db.VarChar(80)
+  lastStatusUpdatedAt    DateTime?              @map("last_status_updated_at")
+  supportsAa             Boolean                @default(false) @map("supports_aa")
+  supportsWebhook        Boolean                @default(false) @map("supports_webhook")
+  isActive               Boolean                @default(true) @map("is_active")
+  createdAt              DateTime               @default(now()) @map("created_at")
+  updatedAt              DateTime               @updatedAt @map("updated_at")
+
+  category          BankCategory?             @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  integrations      BankIntegration[]
+  bankPartners      BankPartner[]
+  linkedAccounts    LinkedBankAccount[]
+  discoveryRequests AccountDiscoveryRequest[]
+  linkRequests      BankAccountLinkRequest[]
+  consents          AccountConsent[]
+  transactions      Transaction[]
 
   @@index([integrationStatus])
+  @@index([availabilityStatus])
+  @@index([categoryId])
   @@map("banks")
+}
+
+model BankIntegration {
+  id                   String                 @id @default(uuid()) @db.Uuid
+  bankId               String                 @map("bank_id") @db.Uuid
+  integrationType      String                 @map("integration_type") @db.VarChar(60)
+  availabilityStatus   BankAvailabilityStatus @default(INTEGRATION_PENDING) @map("availability_status")
+  supportsDiscovery    Boolean                @default(false) @map("supports_discovery")
+  supportsConsent      Boolean                @default(false) @map("supports_consent")
+  supportsRealTime     Boolean                @default(false) @map("supports_real_time")
+  statusNotes          String?                @map("status_notes") @db.VarChar(400)
+  lastHealthCheckAt    DateTime?              @map("last_health_check_at")
+  createdAt            DateTime               @default(now()) @map("created_at")
+  updatedAt            DateTime               @updatedAt @map("updated_at")
+
+  bank Bank @relation(fields: [bankId], references: [id], onDelete: Cascade)
+
+  @@unique([bankId, integrationType])
+  @@map("bank_integrations")
+}
+
+model PartnerConfiguration {
+  id                 String            @id @default(uuid()) @db.Uuid
+  partnerId          String            @unique @map("partner_id") @db.Uuid
+  environment        String            @default("SANDBOX") @db.VarChar(20)
+  isEnabled          Boolean           @default(false) @map("is_enabled")
+  webhookConfigured  Boolean           @default(false) @map("webhook_configured")
+  credentialsRef     String?           @map("credentials_ref") @db.VarChar(160)
+  integrationStatus  IntegrationStatus @default(NOT_CONFIGURED) @map("integration_status")
+  notes              String?           @db.VarChar(400)
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+
+  partner IntegrationPartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@map("partner_configurations")
 }
 
 model IntegrationPartner {
@@ -491,9 +596,12 @@ model IntegrationPartner {
   createdAt              DateTime          @default(now()) @map("created_at")
   updatedAt              DateTime          @updatedAt @map("updated_at")
 
-  bankPartners      BankPartner[]
-  transactionEvents TransactionEvent[]
-  webhookEvents     WebhookEvent[]
+  configuration        PartnerConfiguration?
+  bankPartners         BankPartner[]
+  transactionEvents    TransactionEvent[]
+  webhookEvents        WebhookEvent[]
+  integrationCallbacks IntegrationCallback[]
+  consents             AccountConsent[]
 
   @@index([integrationStatus])
   @@map("integration_partners")
@@ -516,6 +624,46 @@ model BankPartner {
   @@map("bank_partners")
 }
 
+model AccountDiscoveryRequest {
+  id                  String          @id @default(uuid()) @db.Uuid
+  userId              String          @map("user_id") @db.Uuid
+  bankId              String          @map("bank_id") @db.Uuid
+  providerCode        String          @map("provider_code") @db.VarChar(60)
+  externalRef         String?         @map("external_ref") @db.VarChar(128)
+  status              DiscoveryStatus @default(PENDING)
+  isSandbox           Boolean         @default(false) @map("is_sandbox")
+  discoveredAccounts  Json?           @map("discovered_accounts")
+  failureReason       String?         @map("failure_reason") @db.VarChar(300)
+  createdAt           DateTime        @default(now()) @map("created_at")
+  updatedAt           DateTime        @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bank Bank @relation(fields: [bankId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status])
+  @@map("account_discovery_requests")
+}
+
+model BankAccountLinkRequest {
+  id                  String            @id @default(uuid()) @db.Uuid
+  userId              String            @map("user_id") @db.Uuid
+  bankId              String            @map("bank_id") @db.Uuid
+  discoveryRequestId  String?           @map("discovery_request_id") @db.Uuid
+  externalAccountRef  String            @map("external_account_ref") @db.VarChar(128)
+  maskedAccountNumber String            @map("masked_account_number") @db.VarChar(32)
+  status              LinkRequestStatus @default(INITIATED)
+  isSandbox           Boolean           @default(false) @map("is_sandbox")
+  failureReason       String?           @map("failure_reason") @db.VarChar(300)
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bank Bank @relation(fields: [bankId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status])
+  @@map("bank_account_link_requests")
+}
+
 model LinkedBankAccount {
   id                  String            @id @default(uuid()) @db.Uuid
   userId              String            @map("user_id") @db.Uuid
@@ -524,43 +672,137 @@ model LinkedBankAccount {
   accountType         String            @default("SAVINGS") @map("account_type") @db.VarChar(32)
   accountNickname     String?           @map("account_nickname") @db.VarChar(80)
   externalAccountRef  String?           @map("external_account_ref") @db.VarChar(128)
+  partnerCode         String?           @map("partner_code") @db.VarChar(60)
+  isSandbox           Boolean           @default(false) @map("is_sandbox")
   status              BankAccountStatus @default(PENDING_CONSENT)
   linkedAt            DateTime?         @map("linked_at")
   revokedAt           DateTime?         @map("revoked_at")
   createdAt           DateTime          @default(now()) @map("created_at")
   updatedAt           DateTime          @updatedAt @map("updated_at")
 
-  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  bank         Bank             @relation(fields: [bankId], references: [id], onDelete: Restrict)
-  consents     AccountConsent[]
-  transactions Transaction[]
+  user           User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bank           Bank                   @relation(fields: [bankId], references: [id], onDelete: Restrict)
+  consents       AccountConsent[]
+  syncJobs       BankSyncJob[]
+  unlinkRequests AccountUnlinkRequest[]
+  transactions   Transaction[]
 
   @@index([userId, status])
   @@index([bankId])
   @@map("linked_bank_accounts")
 }
 
-model AccountConsent {
-  id                  String        @id @default(uuid()) @db.Uuid
-  userId              String        @map("user_id") @db.Uuid
-  linkedBankAccountId String?       @map("linked_bank_account_id") @db.Uuid
-  consentType         String        @map("consent_type") @db.VarChar(60)
-  externalConsentRef  String?       @unique @map("external_consent_ref") @db.VarChar(128)
-  purposeText         String        @map("purpose_text") @db.VarChar(500)
-  status              ConsentStatus @default(PENDING)
-  grantedAt           DateTime?     @map("granted_at")
-  expiresAt           DateTime?     @map("expires_at")
-  revokedAt           DateTime?     @map("revoked_at")
-  createdAt           DateTime      @default(now()) @map("created_at")
-  updatedAt           DateTime      @updatedAt @map("updated_at")
+model AccountUnlinkRequest {
+  id                  String              @id @default(uuid()) @db.Uuid
+  userId              String              @map("user_id") @db.Uuid
+  linkedBankAccountId String              @map("linked_bank_account_id") @db.Uuid
+  reason              String?             @db.VarChar(300)
+  status              UnlinkRequestStatus @default(REQUESTED)
+  completedAt         DateTime?           @map("completed_at")
+  createdAt           DateTime            @default(now()) @map("created_at")
 
-  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  linkedBankAccount LinkedBankAccount? @relation(fields: [linkedBankAccountId], references: [id], onDelete: SetNull)
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  linkedBankAccount LinkedBankAccount @relation(fields: [linkedBankAccountId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("account_unlink_requests")
+}
+
+model BankSyncJob {
+  id                  String        @id @default(uuid()) @db.Uuid
+  linkedBankAccountId String        @map("linked_bank_account_id") @db.Uuid
+  jobType             String        @map("job_type") @db.VarChar(40)
+  status              SyncJobStatus @default(QUEUED)
+  errorMessage        String?       @map("error_message") @db.VarChar(300)
+  startedAt           DateTime?     @map("started_at")
+  finishedAt          DateTime?     @map("finished_at")
+  createdAt           DateTime      @default(now()) @map("created_at")
+
+  linkedBankAccount LinkedBankAccount @relation(fields: [linkedBankAccountId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@map("bank_sync_jobs")
+}
+
+model AccountConsent {
+  id                   String        @id @default(uuid()) @db.Uuid
+  userId               String        @map("user_id") @db.Uuid
+  bankId               String?       @map("bank_id") @db.Uuid
+  linkedBankAccountId  String?       @map("linked_bank_account_id") @db.Uuid
+  partnerId            String?       @map("partner_id") @db.Uuid
+  consentType          String        @map("consent_type") @db.VarChar(60)
+  consentVersion       Int           @default(1) @map("consent_version")
+  externalConsentRef   String?       @unique @map("external_consent_ref") @db.VarChar(128)
+  purposeText          String        @map("purpose_text") @db.VarChar(500)
+  dataUsageDescription String?       @map("data_usage_description") @db.VarChar(500)
+  frequency            String        @default("ON_DEMAND") @db.VarChar(30)
+  status               ConsentStatus @default(PENDING)
+  isSandbox            Boolean       @default(false) @map("is_sandbox")
+  startsAt             DateTime      @default(now()) @map("starts_at")
+  grantedAt            DateTime?     @map("granted_at")
+  expiresAt            DateTime?     @map("expires_at")
+  revokedAt            DateTime?     @map("revoked_at")
+  createdAt            DateTime      @default(now()) @map("created_at")
+  updatedAt            DateTime      @updatedAt @map("updated_at")
+
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bank              Bank?               @relation(fields: [bankId], references: [id], onDelete: SetNull)
+  linkedBankAccount LinkedBankAccount?  @relation(fields: [linkedBankAccountId], references: [id], onDelete: SetNull)
+  partner           IntegrationPartner? @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  scopes            ConsentDataScope[]
+  events            ConsentEvent[]
   history           ConsentHistory[]
 
   @@index([userId, status])
   @@index([expiresAt])
   @@map("account_consents")
+}
+
+model ConsentDataScope {
+  id           String   @id @default(uuid()) @db.Uuid
+  consentId    String   @map("consent_id") @db.Uuid
+  dataCategory String   @map("data_category") @db.VarChar(60)
+  description  String?  @db.VarChar(250)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  consent AccountConsent @relation(fields: [consentId], references: [id], onDelete: Cascade)
+
+  @@unique([consentId, dataCategory])
+  @@map("consent_data_scopes")
+}
+
+model ConsentEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  consentId    String   @map("consent_id") @db.Uuid
+  eventType    String   @map("event_type") @db.VarChar(60)
+  actorType    String   @map("actor_type") @db.VarChar(30)
+  actorId      String?  @map("actor_id") @db.VarChar(100)
+  metadataJson Json?    @map("metadata_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  consent AccountConsent @relation(fields: [consentId], references: [id], onDelete: Cascade)
+
+  @@index([consentId, createdAt])
+  @@map("consent_events")
+}
+
+model IntegrationCallback {
+  id              String    @id @default(uuid()) @db.Uuid
+  partnerId       String?   @map("partner_id") @db.Uuid
+  externalEventId String    @map("external_event_id") @db.VarChar(128)
+  callbackType    String    @map("callback_type") @db.VarChar(60)
+  signatureValid  Boolean   @default(false) @map("signature_valid")
+  processed       Boolean   @default(false)
+  redactedPayload Json      @map("redacted_payload")
+  errorMessage    String?   @map("error_message") @db.VarChar(300)
+  receivedAt      DateTime  @default(now()) @map("received_at")
+  processedAt     DateTime? @map("processed_at")
+
+  partner IntegrationPartner? @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+
+  @@unique([partnerId, externalEventId])
+  @@index([signatureValid, receivedAt])
+  @@map("integration_callbacks")
 }
 
 model ConsentHistory {

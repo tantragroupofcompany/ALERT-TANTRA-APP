@@ -17,6 +17,9 @@ export default function CorporatePortalPage() {
             <StatusBadge label="CORPORATE RBAC" tone="slate" />
           </div>
           <div className="flex items-center gap-4 text-sm">
+            <Link href="/corporate/banking" className="text-emerald-300 hover:text-emerald-200">
+              Banking & Consent Oversight
+            </Link>
             <Link href="/app/dashboard" className="text-slate-400 hover:text-white">
               Customer App
             </Link>

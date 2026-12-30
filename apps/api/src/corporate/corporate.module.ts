@@ -6,6 +6,9 @@ import {
   HttpStatus,
   Injectable,
   Module,
+  NotFoundException,
+  Param,
+  Patch,
   Post,
   Req,
   UnauthorizedException,
@@ -20,8 +23,10 @@ import {
   ROLE_PERMISSION_MATRIX,
   corporateLoginSchema,
   getEffectivePermissions,
+  updateBankAvailabilitySchema,
   type CorporateLoginInput,
   type CorporateRoleCode,
+  type UpdateBankAvailabilityInput,
 } from '@alert-tantra/shared';
 import { PrismaService } from '../prisma/prisma.module';
 import { EnvService } from '../config/config.module';
@@ -171,6 +176,73 @@ export class CorporateService {
       permissions: ROLE_PERMISSION_MATRIX[code],
     }));
   }
+
+  async getBankingOverview() {
+    const [totalBanks, availableBanks, pendingBanks, linkedCount, revokedConsents, callbackErrors] =
+      await Promise.all([
+        this.prisma.bank.count(),
+        this.prisma.bank.count({ where: { availabilityStatus: 'AVAILABLE' } }),
+        this.prisma.bank.count({ where: { availabilityStatus: 'INTEGRATION_PENDING' } }),
+        this.prisma.linkedBankAccount.count({
+          where: { status: { in: ['LINKED_ACTIVE', 'LINKED_SANDBOX'] } },
+        }),
+        this.prisma.accountConsent.count({ where: { status: 'REVOKED' } }),
+        this.prisma.integrationCallback.count({ where: { signatureValid: false } }),
+      ]);
+
+    return {
+      totalBanks,
+      availableBanks,
+      pendingBanks,
+      linkedAccountsTotal: linkedCount,
+      revokedConsents,
+      rejectedCallbacks: callbackErrors,
+    };
+  }
+
+  async getConsentMonitoring() {
+    const counts = await this.prisma.accountConsent.groupBy({
+      by: ['status'],
+      _count: { _all: true },
+    });
+    return {
+      byStatus: counts.map((c) => ({ status: c.status, count: c._count._all })),
+      note: 'Aggregate consent monitoring only — raw customer bank account numbers and ledgers remain restricted.',
+    };
+  }
+
+  async updateBankAvailability(
+    employeeId: string,
+    bankId: string,
+    input: UpdateBankAvailabilityInput,
+  ) {
+    const bank = await this.prisma.bank.findUnique({ where: { id: bankId } });
+    if (!bank) {
+      throw new NotFoundException({ code: 'BANK_NOT_FOUND', message: 'Bank not found.' });
+    }
+    const updated = await this.prisma.bank.update({
+      where: { id: bank.id },
+      data: {
+        availabilityStatus: input.availabilityStatus,
+        lastStatusUpdatedAt: new Date(),
+      },
+    });
+    await this.audit.log({
+      actorType: 'EMPLOYEE',
+      actorId: employeeId,
+      action: 'BANK_AVAILABILITY_UPDATED',
+      resourceType: 'Bank',
+      resourceId: bank.id,
+      outcome: 'SUCCESS',
+      metadata: {
+        bankCode: bank.code,
+        previousStatus: bank.availabilityStatus,
+        newStatus: input.availabilityStatus,
+        reason: input.reason,
+      },
+    });
+    return updated;
+  }
 }
 
 @ApiTags('Corporate Access & RBAC')
@@ -204,6 +276,36 @@ export class CorporateController {
   @RequirePermissions('corporate:roles:read')
   listRoles() {
     return okResponse(this.corporateService.getRoleCatalog());
+  }
+
+  @Get('banking/overview')
+  @ApiBearerAuth()
+  @UseGuards(CorporateAuthGuard)
+  @RequirePermissions('ops:partners:read')
+  async bankingOverview() {
+    return okResponse(await this.corporateService.getBankingOverview());
+  }
+
+  @Get('banking/consents')
+  @ApiBearerAuth()
+  @UseGuards(CorporateAuthGuard)
+  @RequirePermissions('security:audit_logs:read')
+  async consentMonitoring() {
+    return okResponse(await this.corporateService.getConsentMonitoring());
+  }
+
+  @Patch('banking/banks/:id/availability')
+  @ApiBearerAuth()
+  @UseGuards(CorporateAuthGuard)
+  @RequirePermissions('ops:banks:manage')
+  async updateBankAvailability(
+    @Req() req: { employee: CorporatePrincipal },
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateBankAvailabilitySchema)) body: UpdateBankAvailabilityInput,
+  ) {
+    return okResponse(
+      await this.corporateService.updateBankAvailability(req.employee.sub, id, body),
+    );
   }
 }
 

@@ -85,6 +85,14 @@ export function CustomerShell({
                 ['Sessions', '/app/sessions'],
                 ['Logins', '/app/login-history'],
                 ['Deletion', '/app/account-deletion'],
+                ['Bank Dir.', '/app/banks/directory'],
+                ['Add Bank', '/app/banks/add'],
+                ['Discovery', '/app/banks/discovery'],
+                ['Linked', '/app/banks/linked'],
+                ['Unlink', '/app/banks/unlink'],
+                ['Consents', '/app/consents'],
+                ['C. History', '/app/consents/history'],
+                ['Int. Status', '/app/integrations/status'],
               ].map(([name, href]) => (
                 <Link
                   key={href}

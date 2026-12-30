@@ -4,7 +4,7 @@
 > *"Every Transaction. Every Alert. More Awareness."*
 
 Repository: `https://github.com/tantragroupofcompany/ALERT-TANTRA-APP`  
-Current Milestone: **PART 2 — Customer Registration, Login, OTP Verification & Account Security** (builds on Part 1 `bfa3eaa3ff64f57997c5f3f1e2a2cba93863f7e2`)
+Current Milestone: **PART 3 — Bank Directory, Bank Account Linking & Consent Management** (builds on Part 1 `bfa3eaa` & Part 2 `b44bd54`)
 
 ---
 
@@ -132,6 +132,14 @@ See [`docs/PART-01-API.md`](docs/PART-01-API.md) for the complete endpoint refer
 - [Part 2 — Security Implementation](docs/PART-02-SECURITY-IMPLEMENTATION.md)
 - [Part 2 — API Documentation](docs/PART-02-API-DOCUMENTATION.md)
 - [Part 2 — Test Report](docs/PART-02-TEST-REPORT.md)
+- [Part 3 — Bank Directory](docs/PART-03-BANK-DIRECTORY.md)
+- [Part 3 — Bank Linking](docs/PART-03-BANK-LINKING.md)
+- [Part 3 — Account Aggregator Architecture](docs/PART-03-ACCOUNT-AGGREGATOR.md)
+- [Part 3 — Consent Management](docs/PART-03-CONSENT-MANAGEMENT.md)
+- [Part 3 — Integration Architecture](docs/PART-03-INTEGRATION-ARCHITECTURE.md)
+- [Part 3 — Security](docs/PART-03-SECURITY.md)
+- [Part 3 — API Documentation](docs/PART-03-API-DOCUMENTATION.md)
+- [Part 3 — Test Report](docs/PART-03-TEST-REPORT.md)
 
 ---
 
