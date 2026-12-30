@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.local
+.env.development
+.env.staging
+.env.production
+.env.test
+.env.*.local
+!.env.example
+!.env.test.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials.json
+service-account*.json
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Logs & temp
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+tmp/
+.turbo/
+
+# OS / IDE / Agent cache
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+.idea/
+.agent-cache/

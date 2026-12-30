@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+:root {
+  --brand-bg: #070d19;
+  --brand-surface: #0f172a;
+  --brand-surface-elevated: #16223a;
+  --brand-border: #22324f;
+  --brand-accent: #10b981;
+  --brand-accent-soft: rgba(16, 185, 129, 0.14);
+  --brand-gold: #f59e0b;
+  --brand-text: #f8fafc;
+  --brand-muted: #94a3b8;
+}
+
+html,
+body {
+  background-color: var(--brand-bg);
+  color: var(--brand-text);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+::selection {
+  background: rgba(16, 185, 129, 0.3);
+  color: #f8fafc;
+}

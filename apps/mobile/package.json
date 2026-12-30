@@ -1,0 +1,23 @@
+{
+  "name": "@alert-tantra/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ALERT TANTRA — React Native (Android & iOS) Architecture Foundation (Part 1)",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@alert-tantra/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@typescript-eslint/eslint-plugin": "^8.26.0",
+    "@typescript-eslint/parser": "^8.26.0",
+    "eslint": "^9.21.0",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,58 @@
+import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { AppConfigModule, EnvService } from './config/config.module';
+import { PrismaModule } from './prisma/prisma.module';
+import { SecurityModule } from './security/security.module';
+import { AuditModule } from './audit/audit.module';
+import { HealthModule } from './health/health.module';
+import { AuthModule } from './auth/auth.module';
+import { UsersModule } from './users/users.module';
+import { BanksModule } from './banks/banks.module';
+import { ConsentsModule } from './consents/consents.module';
+import { TransactionsModule } from './transactions/transactions.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { SubscriptionsModule } from './subscriptions/subscriptions.module';
+import { PaymentsModule } from './payments/payments.module';
+import { CorporateModule } from './corporate/corporate.module';
+import { SupportModule } from './support/support.module';
+import { WebhooksModule } from './webhooks/webhooks.module';
+
+@Module({
+  imports: [
+    AppConfigModule,
+    JwtModule.register({ global: true }),
+    ThrottlerModule.forRootAsync({
+      inject: [EnvService],
+      useFactory: (env: EnvService) => [
+        {
+          ttl: env.values.RATE_LIMIT_TTL_SECONDS * 1000,
+          limit: env.values.RATE_LIMIT_MAX_REQUESTS,
+        },
+      ],
+    }),
+    PrismaModule,
+    SecurityModule,
+    AuditModule,
+    HealthModule,
+    AuthModule,
+    UsersModule,
+    BanksModule,
+    ConsentsModule,
+    TransactionsModule,
+    NotificationsModule,
+    SubscriptionsModule,
+    PaymentsModule,
+    CorporateModule,
+    SupportModule,
+    WebhooksModule,
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
+})
+export class AppModule {}
