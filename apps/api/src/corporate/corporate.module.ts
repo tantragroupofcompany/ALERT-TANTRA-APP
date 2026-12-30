@@ -243,6 +243,65 @@ export class CorporateService {
     });
     return updated;
   }
+
+  async getIntegrationMonitoringOverview() {
+    const [
+      totalPartners,
+      productionActivePartners,
+      sandboxPartners,
+      receivedEvents,
+      matchedEvents,
+      unmatchedEvents,
+      failedJobs,
+      securityRejections,
+    ] = await Promise.all([
+      this.prisma.integrationPartner.count(),
+      this.prisma.integrationPartner.count({ where: { lifecycleStatus: 'PRODUCTION_ACTIVE' } }),
+      this.prisma.integrationPartner.count({ where: { sandboxAvailable: true } }),
+      this.prisma.transactionEvent.count(),
+      this.prisma.transactionEvent.count({ where: { eventStatus: 'MATCHED' } }),
+      this.prisma.unmatchedTransactionEvent.count(),
+      this.prisma.transactionProcessingJob.count({ where: { status: 'FAILED' } }),
+      this.prisma.securityEvent.count({
+        where: {
+          eventType: {
+            in: [
+              'EVENT_WEBHOOK_MISSING_AUTH',
+              'EVENT_WEBHOOK_REPLAY_DETECTED',
+              'EVENT_WEBHOOK_SIGNATURE_FAILED',
+            ],
+          },
+        },
+      }),
+    ]);
+
+    return {
+      partners: { totalPartners, sandboxPartners, productionActivePartners },
+      events: { receivedEvents, matchedEvents, unmatchedEvents, failedJobs },
+      security: { securityRejections },
+      note: 'Aggregate telemetry only — full customer account numbers, credentials, and tokens are never exposed.',
+    };
+  }
+
+  async listRedactedTransactionEvents() {
+    return this.prisma.transactionEvent.findMany({
+      orderBy: { receivedAt: 'desc' },
+      take: 25,
+      select: {
+        id: true,
+        partnerEventId: true,
+        sourceType: true,
+        eventStatus: true,
+        trustLevel: true,
+        direction: true,
+        transactionType: true,
+        maskedAccountRef: true,
+        isSandbox: true,
+        signatureVerified: true,
+        receivedAt: true,
+      },
+    });
+  }
 }
 
 @ApiTags('Corporate Access & RBAC')
@@ -306,6 +365,22 @@ export class CorporateController {
     return okResponse(
       await this.corporateService.updateBankAvailability(req.employee.sub, id, body),
     );
+  }
+
+  @Get('integrations/overview')
+  @ApiBearerAuth()
+  @UseGuards(CorporateAuthGuard)
+  @RequirePermissions('ops:partners:read')
+  async integrationOverview() {
+    return okResponse(await this.corporateService.getIntegrationMonitoringOverview());
+  }
+
+  @Get('integrations/events')
+  @ApiBearerAuth()
+  @UseGuards(CorporateAuthGuard)
+  @RequirePermissions('tech:webhooks:read_redacted')
+  async recentIntegrationEvents() {
+    return okResponse(await this.corporateService.listRedactedTransactionEvents());
   }
 }
 

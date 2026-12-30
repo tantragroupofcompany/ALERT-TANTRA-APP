@@ -4,7 +4,7 @@
 > *"Every Transaction. Every Alert. More Awareness."*
 
 Repository: `https://github.com/tantragroupofcompany/ALERT-TANTRA-APP`  
-Current Milestone: **PART 3 — Bank Directory, Bank Account Linking & Consent Management** (builds on Part 1 `bfa3eaa` & Part 2 `b44bd54`)
+Current Milestone: **PART 4 — Authorized Bank, UPI, PSP & Payment Partner Integration Foundation** (builds on Parts 1–3: `bfa3eaa`, `b44bd54`, `aeb904d`)
 
 ---
 
@@ -140,6 +140,15 @@ See [`docs/PART-01-API.md`](docs/PART-01-API.md) for the complete endpoint refer
 - [Part 3 — Security](docs/PART-03-SECURITY.md)
 - [Part 3 — API Documentation](docs/PART-03-API-DOCUMENTATION.md)
 - [Part 3 — Test Report](docs/PART-03-TEST-REPORT.md)
+- [Part 4 — Integration Architecture](docs/PART-04-INTEGRATION-ARCHITECTURE.md)
+- [Part 4 — Bank API Integration](docs/PART-04-BANK-API-INTEGRATION.md)
+- [Part 4 — UPI / PSP Integration](docs/PART-04-UPI-PSP-INTEGRATION.md)
+- [Part 4 — Webhook Security](docs/PART-04-WEBHOOK-SECURITY.md)
+- [Part 4 — Transaction Event Format](docs/PART-04-TRANSACTION-EVENT-FORMAT.md)
+- [Part 4 — Event Processing](docs/PART-04-EVENT-PROCESSING.md)
+- [Part 4 — Partner Onboarding](docs/PART-04-PARTNER-ONBOARDING.md)
+- [Part 4 — Production Readiness](docs/PART-04-PRODUCTION-READINESS.md)
+- [Part 4 — Test Report](docs/PART-04-TEST-REPORT.md)
 
 ---
 

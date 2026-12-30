@@ -18,7 +18,10 @@ export default function CorporatePortalPage() {
           </div>
           <div className="flex items-center gap-4 text-sm">
             <Link href="/corporate/banking" className="text-emerald-300 hover:text-emerald-200">
-              Banking & Consent Oversight
+              Banking Oversight
+            </Link>
+            <Link href="/corporate/integrations" className="text-emerald-300 hover:text-emerald-200">
+              Event Integrations
             </Link>
             <Link href="/app/dashboard" className="text-slate-400 hover:text-white">
               Customer App

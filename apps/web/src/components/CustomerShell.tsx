@@ -93,6 +93,7 @@ export function CustomerShell({
                 ['Consents', '/app/consents'],
                 ['C. History', '/app/consents/history'],
                 ['Int. Status', '/app/integrations/status'],
+                ['Tx Sources', '/app/integrations/sources'],
               ].map(([name, href]) => (
                 <Link
                   key={href}
