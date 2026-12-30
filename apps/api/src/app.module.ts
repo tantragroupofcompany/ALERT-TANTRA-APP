@@ -16,6 +16,7 @@ import { ConsentsModule } from './consents/consents.module';
 import { BankingIntegrationsModule } from './integrations/banking-integrations.module';
 import { EventIntegrationsModule } from './event-integrations/event-integrations.module';
 import { TransactionsModule } from './transactions/transactions.module';
+import { TransactionProcessingModule } from './transaction-processing/transaction-processing.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { PaymentsModule } from './payments/payments.module';
@@ -49,6 +50,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     BankingIntegrationsModule,
     EventIntegrationsModule,
     TransactionsModule,
+    TransactionProcessingModule,
     NotificationsModule,
     SubscriptionsModule,
     PaymentsModule,

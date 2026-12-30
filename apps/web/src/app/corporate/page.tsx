@@ -23,6 +23,9 @@ export default function CorporatePortalPage() {
             <Link href="/corporate/integrations" className="text-emerald-300 hover:text-emerald-200">
               Event Integrations
             </Link>
+            <Link href="/corporate/transactions" className="text-emerald-300 hover:text-emerald-200">
+              Tx Processing
+            </Link>
             <Link href="/app/dashboard" className="text-slate-400 hover:text-white">
               Customer App
             </Link>

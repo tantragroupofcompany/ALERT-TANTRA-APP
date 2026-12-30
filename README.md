@@ -4,7 +4,7 @@
 > *"Every Transaction. Every Alert. More Awareness."*
 
 Repository: `https://github.com/tantragroupofcompany/ALERT-TANTRA-APP`  
-Current Milestone: **PART 4 — Authorized Bank, UPI, PSP & Payment Partner Integration Foundation** (builds on Parts 1–3: `bfa3eaa`, `b44bd54`, `aeb904d`)
+Current Milestone: **PART 5 — Transaction Detection, Validation, Matching & Processing Engine** (builds on Parts 1–4: `bfa3eaa`, `b44bd54`, `aeb904d`, `a950f8a`)
 
 ---
 
@@ -149,6 +149,16 @@ See [`docs/PART-01-API.md`](docs/PART-01-API.md) for the complete endpoint refer
 - [Part 4 — Partner Onboarding](docs/PART-04-PARTNER-ONBOARDING.md)
 - [Part 4 — Production Readiness](docs/PART-04-PRODUCTION-READINESS.md)
 - [Part 4 — Test Report](docs/PART-04-TEST-REPORT.md)
+- [Part 5 — Transaction Engine](docs/PART-05-TRANSACTION-ENGINE.md)
+- [Part 5 — Transaction Normalization](docs/PART-05-TRANSACTION-NORMALIZATION.md)
+- [Part 5 — Account Matching](docs/PART-05-ACCOUNT-MATCHING.md)
+- [Part 5 — Duplicate Prevention](docs/PART-05-DUPLICATE-PREVENTION.md)
+- [Part 5 — Transaction Lifecycle](docs/PART-05-TRANSACTION-LIFECYCLE.md)
+- [Part 5 — Queue & Retry](docs/PART-05-QUEUE-AND-RETRY.md)
+- [Part 5 — Reconciliation](docs/PART-05-RECONCILIATION.md)
+- [Part 5 — Security](docs/PART-05-SECURITY.md)
+- [Part 5 — API Documentation](docs/PART-05-API-DOCUMENTATION.md)
+- [Part 5 — Test Report](docs/PART-05-TEST-REPORT.md)
 
 ---
 
