@@ -4,7 +4,7 @@
 > *"Every Transaction. Every Alert. More Awareness."*
 
 Repository: `https://github.com/tantragroupofcompany/ALERT-TANTRA-APP`  
-Current Milestone: **PART 5 — Transaction Detection, Validation, Matching & Processing Engine** (builds on Parts 1–4: `bfa3eaa`, `b44bd54`, `aeb904d`, `a950f8a`)
+Current Milestone: **PART 6 — Multi-Channel Notification System** (builds on Parts 1–5: `bfa3eaa`, `b44bd54`, `aeb904d`, `a950f8a`, `6c8aa64`)
 
 ---
 
@@ -159,6 +159,18 @@ See [`docs/PART-01-API.md`](docs/PART-01-API.md) for the complete endpoint refer
 - [Part 5 — Security](docs/PART-05-SECURITY.md)
 - [Part 5 — API Documentation](docs/PART-05-API-DOCUMENTATION.md)
 - [Part 5 — Test Report](docs/PART-05-TEST-REPORT.md)
+- [Part 6 — Notification Architecture](docs/PART-06-NOTIFICATION-ARCHITECTURE.md)
+- [Part 6 — Android FCM](docs/PART-06-ANDROID-FCM.md)
+- [Part 6 — iOS APNs](docs/PART-06-IOS-APNS.md)
+- [Part 6 — In-App Notifications](docs/PART-06-IN-APP-NOTIFICATIONS.md)
+- [Part 6 — SMS Integration](docs/PART-06-SMS-INTEGRATION.md)
+- [Part 6 — Email Integration](docs/PART-06-EMAIL-INTEGRATION.md)
+- [Part 6 — Notification Templates](docs/PART-06-NOTIFICATION-TEMPLATES.md)
+- [Part 6 — Delivery & Retry](docs/PART-06-DELIVERY-AND-RETRY.md)
+- [Part 6 — Security](docs/PART-06-SECURITY.md)
+- [Part 6 — API Documentation](docs/PART-06-API-DOCUMENTATION.md)
+- [Part 6 — Test Report](docs/PART-06-TEST-REPORT.md)
+- [Part 6 — Deployment](docs/PART-06-DEPLOYMENT.md)
 
 ---
 

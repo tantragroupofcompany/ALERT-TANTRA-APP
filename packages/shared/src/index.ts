@@ -5,4 +5,5 @@ export * from './validation';
 export * from './integrations';
 export * from './events';
 export * from './transactions';
+export * from './notifications';
 export * from './api';

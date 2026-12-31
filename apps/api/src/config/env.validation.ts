@@ -46,6 +46,20 @@ const envSchema = z
     SMS_SENDER_ID: z.string().optional(),
     SMS_DLT_TEMPLATE_ID: z.string().optional(),
 
+    // Notification Providers (Part 6 — optional until authorized credentials exist)
+    FCM_PROJECT_ID: z.string().optional(),
+    FCM_CLIENT_EMAIL: z.string().optional(),
+    FCM_PRIVATE_KEY: z.string().optional(),
+    APNS_KEY_ID: z.string().optional(),
+    APNS_TEAM_ID: z.string().optional(),
+    APNS_BUNDLE_ID: z.string().optional(),
+    APNS_PRIVATE_KEY: z.string().optional(),
+    EMAIL_PROVIDER: z.enum(['none', 'dev_memory', 'ses', 'resend', 'smtp']).default('none'),
+    EMAIL_FROM_ADDRESS: z.string().optional(),
+    EMAIL_API_KEY: z.string().optional(),
+    NOTIFICATION_MAX_RETRIES: z.coerce.number().int().min(1).max(10).default(3),
+    NOTIFICATION_TTL_SECONDS: z.coerce.number().int().min(60).max(604800).default(86400),
+
     AA_FRAMEWORK_ENABLED: z
       .enum(['true', 'false'])
       .default('false')

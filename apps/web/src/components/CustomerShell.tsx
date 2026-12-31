@@ -94,6 +94,7 @@ export function CustomerShell({
                 ['C. History', '/app/consents/history'],
                 ['Int. Status', '/app/integrations/status'],
                 ['Tx Sources', '/app/integrations/sources'],
+                ['Notif. Prefs', '/app/notifications/preferences'],
               ].map(([name, href]) => (
                 <Link
                   key={href}

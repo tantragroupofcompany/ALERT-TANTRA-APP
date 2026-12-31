@@ -9,11 +9,11 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { ZodSchema } from 'zod';
+import { ZodSchema, ZodTypeDef } from 'zod';
 import { redactSensitiveData } from '@alert-tantra/shared';
 
 export class ZodValidationPipe<T> implements PipeTransform<unknown, T> {
-  constructor(private readonly schema: ZodSchema<T>) {}
+  constructor(private readonly schema: ZodSchema<T, ZodTypeDef, unknown>) {}
 
   transform(value: unknown): T {
     const parsed = this.schema.safeParse(value);
