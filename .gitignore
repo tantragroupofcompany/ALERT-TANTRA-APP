@@ -36,6 +36,7 @@ npm-debug.log*
 pnpm-debug.log*
 tmp/
 .turbo/
+.vercel/
 
 # OS / IDE / Agent cache
 .DS_Store
@@ -43,3 +44,6 @@ Thumbs.db
 .vscode/settings.json
 .idea/
 .agent-cache/
+
+.vercel
+.env*

@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "installCommand": "pnpm install --frozen-lockfile",
+  "installCommand": "pnpm install --frozen-lockfile --filter @alert-tantra/web...",
   "buildCommand": "pnpm build:shared && pnpm build:web",
   "outputDirectory": "apps/web/.next"
 }
