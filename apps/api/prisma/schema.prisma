@@ -145,9 +145,26 @@ enum NotificationStatus {
 
 enum SubscriptionStatus {
   TRIAL
+  CREATED
+  PENDING_PAYMENT
   ACTIVE
+  PAYMENT_FAILED
   PAST_DUE
+  GRACE_PERIOD
   CANCELLED
+  EXPIRED
+  REFUNDED
+  SUSPENDED
+}
+
+enum MandateStatus {
+  NOT_SUPPORTED
+  PENDING_AUTHORIZATION
+  ACTIVE
+  PAUSED
+  FAILED
+  CANCELLED
+  REVOKED
   EXPIRED
 }
 
@@ -1571,21 +1588,31 @@ model SubscriptionPlan {
 }
 
 model Subscription {
-  id                 String             @id @default(uuid()) @db.Uuid
-  userId             String             @map("user_id") @db.Uuid
-  planId             String             @map("plan_id") @db.Uuid
-  status             SubscriptionStatus @default(TRIAL)
-  currentPeriodStart DateTime?          @map("current_period_start")
-  currentPeriodEnd   DateTime?          @map("current_period_end")
-  cancelledAt        DateTime?          @map("cancelled_at")
-  createdAt          DateTime           @default(now()) @map("created_at")
-  updatedAt          DateTime           @updatedAt @map("updated_at")
+  id                     String             @id @default(uuid()) @db.Uuid
+  userId                 String             @map("user_id") @db.Uuid
+  planId                 String             @map("plan_id") @db.Uuid
+  status                 SubscriptionStatus @default(CREATED)
+  billingType            String             @default("MANUAL") @map("billing_type") @db.VarChar(30)
+  explicitConsentAt      DateTime?          @map("explicit_consent_at")
+  currentPeriodStart     DateTime?          @map("current_period_start")
+  currentPeriodEnd       DateTime?          @map("current_period_end")
+  nextBillingAt          DateTime?          @map("next_billing_at")
+  paidThroughAt          DateTime?          @map("paid_through_at")
+  cancelAtPeriodEnd      Boolean            @default(false) @map("cancel_at_period_end")
+  cancelledAt            DateTime?          @map("cancelled_at")
+  cancellationReason     String?            @map("cancellation_reason") @db.VarChar(300)
+  createdAt              DateTime           @default(now()) @map("created_at")
+  updatedAt              DateTime           @updatedAt @map("updated_at")
 
-  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  plan     SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
-  payments Payment[]
+  user      User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan      SubscriptionPlan       @relation(fields: [planId], references: [id], onDelete: Restrict)
+  payments  Payment[]
+  mandates  PaymentMandate[]
+  invoices  SubscriptionInvoice[]
+  auditLogs SubscriptionAuditLog[]
 
   @@index([userId, status])
+  @@index([currentPeriodEnd])
   @@map("subscriptions")
 }
 
@@ -1594,20 +1621,116 @@ model Payment {
   userId             String        @map("user_id") @db.Uuid
   subscriptionId     String?       @map("subscription_id") @db.Uuid
   amountPaise        Int           @map("amount_paise")
+  amountDecimal      Decimal?      @map("amount_decimal") @db.Decimal(12, 2)
   currency           String        @default("INR") @db.VarChar(3)
   gatewayName        String        @default("NOT_CONFIGURED") @map("gateway_name") @db.VarChar(50)
   gatewayOrderRef    String?       @unique @map("gateway_order_ref") @db.VarChar(128)
   gatewayPaymentRef  String?       @unique @map("gateway_payment_ref") @db.VarChar(128)
+  idempotencyKey     String?       @unique @map("idempotency_key") @db.VarChar(160)
+  signatureVerified  Boolean       @default(false) @map("signature_verified")
+  isTestMode         Boolean       @default(false) @map("is_test_mode")
   status             PaymentStatus @default(INITIATED)
+  failureReason      String?       @map("failure_reason") @db.VarChar(300)
+  verifiedAt         DateTime?     @map("verified_at")
   createdAt          DateTime      @default(now()) @map("created_at")
   updatedAt          DateTime      @updatedAt @map("updated_at")
 
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  subscription Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription Subscription?         @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
   refunds      Refund[]
+  invoices     SubscriptionInvoice[]
 
   @@index([userId, status])
   @@map("payments")
+}
+
+model PaymentMandate {
+  id                  String        @id @default(uuid()) @db.Uuid
+  subscriptionId      String        @map("subscription_id") @db.Uuid
+  providerCode        String        @map("provider_code") @db.VarChar(50)
+  externalMandateRef  String?       @unique @map("external_mandate_ref") @db.VarChar(128)
+  maxAmountPaise      Int           @map("max_amount_paise")
+  currency            String        @default("INR") @db.VarChar(3)
+  frequency           String        @default("MONTHLY") @db.VarChar(30)
+  status              MandateStatus @default(PENDING_AUTHORIZATION)
+  validFrom           DateTime?     @map("valid_from")
+  validUntil          DateTime?     @map("valid_until")
+  revokedAt           DateTime?     @map("revoked_at")
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @updatedAt @map("updated_at")
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId, status])
+  @@map("payment_mandates")
+}
+
+model PaymentWebhookEvent {
+  id              String    @id @default(uuid()) @db.Uuid
+  providerCode    String    @map("provider_code") @db.VarChar(50)
+  externalEventId String    @map("external_event_id") @db.VarChar(128)
+  eventType       String    @map("event_type") @db.VarChar(80)
+  signatureValid  Boolean   @default(false) @map("signature_valid")
+  processed       Boolean   @default(false)
+  redactedPayload Json      @map("redacted_payload")
+  receivedAt      DateTime  @default(now()) @map("received_at")
+  processedAt     DateTime? @map("processed_at")
+
+  @@unique([providerCode, externalEventId])
+  @@index([signatureValid, receivedAt])
+  @@map("payment_webhook_events")
+}
+
+model SubscriptionInvoice {
+  id             String   @id @default(uuid()) @db.Uuid
+  invoiceNumber  String   @unique @map("invoice_number") @db.VarChar(40)
+  subscriptionId String   @map("subscription_id") @db.Uuid
+  paymentId      String?  @map("payment_id") @db.Uuid
+  amountPaise    Int      @map("amount_paise")
+  amountDecimal  Decimal  @map("amount_decimal") @db.Decimal(12, 2)
+  currency       String   @default("INR") @db.VarChar(3)
+  status         String   @default("ISSUED") @db.VarChar(30)
+  issuedAt       DateTime @default(now()) @map("issued_at")
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  payment      Payment?     @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([subscriptionId])
+  @@map("subscription_invoices")
+}
+
+model SubscriptionAuditLog {
+  id             String              @id @default(uuid()) @db.Uuid
+  subscriptionId String              @map("subscription_id") @db.Uuid
+  previousStatus SubscriptionStatus? @map("previous_status")
+  newStatus      SubscriptionStatus  @map("new_status")
+  actorType      String              @map("actor_type") @db.VarChar(30)
+  actorId        String?             @map("actor_id") @db.VarChar(100)
+  reason         String?             @db.VarChar(300)
+  createdAt      DateTime            @default(now()) @map("created_at")
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@index([subscriptionId, createdAt])
+  @@map("subscription_audit_logs")
+}
+
+model PaymentReconciliation {
+  id                  String   @id @default(uuid()) @db.Uuid
+  providerCode        String   @map("provider_code") @db.VarChar(50)
+  windowStart         DateTime @map("window_start")
+  windowEnd           DateTime @map("window_end")
+  totalPaymentsCount  Int      @map("total_payments_count")
+  succeededCount      Int      @map("succeeded_count")
+  failedCount         Int      @map("failed_count")
+  refundedCount       Int      @map("refunded_count")
+  totalCollectedPaise BigInt   @map("total_collected_paise")
+  discrepancyCount    Int      @default(0) @map("discrepancy_count")
+  status              String   @default("COMPLETED") @db.VarChar(30)
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  @@index([windowStart, windowEnd])
+  @@map("payment_reconciliations")
 }
 
 model Refund {

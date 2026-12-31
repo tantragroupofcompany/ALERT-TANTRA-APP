@@ -60,6 +60,17 @@ const envSchema = z
     NOTIFICATION_MAX_RETRIES: z.coerce.number().int().min(1).max(10).default(3),
     NOTIFICATION_TTL_SECONDS: z.coerce.number().int().min(60).max(604800).default(86400),
 
+    // Payment Gateways (Part 7 — leave blank until authorized merchant creds exist)
+    PAYMENT_PROVIDER: z.enum(['none', 'razorpay', 'cashfree', 'phonepe_pg']).default('none'),
+    RAZORPAY_KEY_ID: z.string().optional(),
+    RAZORPAY_KEY_SECRET: z.string().optional(),
+    RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
+    CASHFREE_APP_ID: z.string().optional(),
+    CASHFREE_SECRET_KEY: z.string().optional(),
+    PHONEPE_MERCHANT_ID: z.string().optional(),
+    PHONEPE_SALT_KEY: z.string().optional(),
+    PAYMENT_WEBHOOK_SECRET: z.string().optional(),
+
     AA_FRAMEWORK_ENABLED: z
       .enum(['true', 'false'])
       .default('false')

@@ -29,6 +29,9 @@ export default function CorporatePortalPage() {
             <Link href="/corporate/notifications" className="text-emerald-300 hover:text-emerald-200">
               Notifications
             </Link>
+            <Link href="/corporate/subscriptions" className="text-emerald-300 hover:text-emerald-200">
+              Subscriptions
+            </Link>
             <Link href="/app/dashboard" className="text-slate-400 hover:text-white">
               Customer App
             </Link>

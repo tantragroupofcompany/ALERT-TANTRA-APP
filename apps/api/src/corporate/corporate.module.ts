@@ -302,6 +302,49 @@ export class CorporateService {
       },
     });
   }
+
+  async getSubscriptionAnalytics() {
+    const [
+      totalSubscribers,
+      activeSubscribers,
+      pendingSubscriptions,
+      cancelledSubscriptions,
+      expiredSubscriptions,
+      succeededPayments,
+      failedPayments,
+      refundsCount,
+    ] = await Promise.all([
+      this.prisma.subscription.count(),
+      this.prisma.subscription.count({ where: { status: 'ACTIVE' } }),
+      this.prisma.subscription.count({ where: { status: 'PENDING_PAYMENT' } }),
+      this.prisma.subscription.count({ where: { status: 'CANCELLED' } }),
+      this.prisma.subscription.count({ where: { status: 'EXPIRED' } }),
+      this.prisma.payment.findMany({
+        where: { status: 'SUCCEEDED', isTestMode: false },
+        select: { amountPaise: true },
+      }),
+      this.prisma.payment.count({ where: { status: 'FAILED' } }),
+      this.prisma.refund.count(),
+    ]);
+
+    const totalCollectedPaise = succeededPayments.reduce((sum, p) => sum + p.amountPaise, 0);
+    const mrrPaise = activeSubscribers * 200;
+
+    return {
+      totalSubscribers,
+      activeSubscribers,
+      pendingSubscriptions,
+      cancelledSubscriptions,
+      expiredSubscriptions,
+      mrrPaise,
+      mrrFormatted: `₹${(mrrPaise / 100).toFixed(2)}`,
+      totalCollectedPaise,
+      totalCollectedFormatted: `₹${(totalCollectedPaise / 100).toFixed(2)}`,
+      failedPayments,
+      refundsCount,
+      note: 'Aggregate finance metrics only — excludes test-mode payments from collected revenue.',
+    };
+  }
 }
 
 @ApiTags('Corporate Access & RBAC')
@@ -381,6 +424,14 @@ export class CorporateController {
   @RequirePermissions('tech:webhooks:read_redacted')
   async recentIntegrationEvents() {
     return okResponse(await this.corporateService.listRedactedTransactionEvents());
+  }
+
+  @Get('subscriptions/analytics')
+  @ApiBearerAuth()
+  @UseGuards(CorporateAuthGuard)
+  @RequirePermissions('finance:subscriptions:read')
+  async subscriptionAnalytics() {
+    return okResponse(await this.corporateService.getSubscriptionAnalytics());
   }
 }
 

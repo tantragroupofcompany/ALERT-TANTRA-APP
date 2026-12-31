@@ -150,24 +150,25 @@ async function main() {
     });
   }
 
-  // 5. Seed Draft Subscription Plans (isActive=false — no real charging in Part 1)
+  // 5. Seed ALERT TANTRA Monthly Plan (₹2/month, INR) + legacy draft records
   const plans = [
+    {
+      code: 'ALERT_TANTRA_MONTHLY',
+      name: 'ALERT TANTRA Monthly',
+      description:
+        'Independent transaction alert subscription — ₹2/month (INR). Live charging requires configured payment gateway credentials.',
+      pricePaise: 200,
+      billingInterval: 'MONTHLY',
+      maxLinkedBanks: 5,
+      isActive: true,
+    },
     {
       code: 'BASIC_DRAFT',
       name: 'Basic Alerts (Draft)',
-      description: 'Planned single-account alert tier. Billing inactive in Part 1.',
+      description: 'Legacy draft tier retained for compatibility.',
       pricePaise: 0,
       billingInterval: 'MONTHLY',
       maxLinkedBanks: 1,
-      isActive: false,
-    },
-    {
-      code: 'PLUS_DRAFT',
-      name: 'Multi-Bank Plus (Draft)',
-      description: 'Planned multi-bank alert tier. Billing inactive in Part 1.',
-      pricePaise: 4900,
-      billingInterval: 'MONTHLY',
-      maxLinkedBanks: 5,
       isActive: false,
     },
   ];

@@ -4,7 +4,7 @@
 > *"Every Transaction. Every Alert. More Awareness."*
 
 Repository: `https://github.com/tantragroupofcompany/ALERT-TANTRA-APP`  
-Current Milestone: **PART 6 — Multi-Channel Notification System** (builds on Parts 1–5: `bfa3eaa`, `b44bd54`, `aeb904d`, `a950f8a`, `6c8aa64`)
+Current Milestone: **PART 7 — ₹2/Month Subscription & Payment System (Localhost + GitHub Only)** (builds on Parts 1–6)
 
 ---
 
