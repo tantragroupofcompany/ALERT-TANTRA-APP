@@ -4,7 +4,7 @@
 > *"Every Transaction. Every Alert. More Awareness."*
 
 Repository: `https://github.com/tantragroupofcompany/ALERT-TANTRA-APP`  
-Current Milestone: **PART 7 — ₹2/Month Subscription & Payment System (Localhost + GitHub Only)** (builds on Parts 1–6)
+Current Milestone: **PART 8 — Corporate Website, Executive Dashboards & Management System (Localhost + GitHub Only)** (builds on Parts 1–7)
 
 ---
 

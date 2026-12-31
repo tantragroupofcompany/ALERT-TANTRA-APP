@@ -182,6 +182,23 @@ async function main() {
   }
 
   // 6. Seed Safe Non-Secret System Settings
+  const departments = [
+    { code: 'EXECUTIVE', name: 'Executive Leadership' },
+    { code: 'FINANCE', name: 'Finance & Billing' },
+    { code: 'OPERATIONS', name: 'Banking & Integration Operations' },
+    { code: 'SUPPORT', name: 'Customer Support' },
+    { code: 'SECURITY', name: 'Information Security' },
+    { code: 'COMPLIANCE', name: 'Risk & Compliance' },
+    { code: 'ENGINEERING', name: 'Platform Engineering' },
+  ];
+  for (const dept of departments) {
+    await prisma.corporateDepartment.upsert({
+      where: { code: dept.code },
+      update: { name: dept.name },
+      create: dept,
+    });
+  }
+
   const settings = [
     {
       key: 'platform.live_bank_integrations_enabled',

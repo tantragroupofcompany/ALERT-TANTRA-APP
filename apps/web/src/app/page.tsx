@@ -16,12 +16,18 @@ export default function HomePage() {
       <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-[#070d19]/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <BrandLogo />
-          <nav className="flex items-center gap-3 text-sm">
+          <nav className="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+            <Link href="/about" className="text-slate-300 hover:text-white transition">About</Link>
+            <Link href="/services" className="text-slate-300 hover:text-white transition">Services</Link>
+            <Link href="/how-it-works" className="text-slate-300 hover:text-white transition">How It Works</Link>
+            <Link href="/security-privacy" className="text-slate-300 hover:text-white transition">Security</Link>
+            <Link href="/pricing" className="text-slate-300 hover:text-white transition">Pricing</Link>
+            <Link href="/contact" className="text-slate-300 hover:text-white transition">Contact</Link>
             <Link href="/app/dashboard" className="text-slate-300 hover:text-white transition">
               Customer App
             </Link>
-            <Link href="/corporate" className="text-slate-300 hover:text-white transition">
-              Corporate RBAC
+            <Link href="/corporate/founder" className="text-emerald-300 hover:text-emerald-200 transition">
+              Corporate
             </Link>
             <Link
               href="/app/register"

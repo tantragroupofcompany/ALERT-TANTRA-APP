@@ -21,6 +21,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { PaymentsModule } from './payments/payments.module';
 import { CorporateModule } from './corporate/corporate.module';
+import { CorporateManagementModule } from './corporate/corporate-management.module';
 import { SupportModule } from './support/support.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 
@@ -55,6 +56,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     SubscriptionsModule,
     PaymentsModule,
     CorporateModule,
+    CorporateManagementModule,
     SupportModule,
     WebhooksModule,
   ],
