@@ -4,7 +4,7 @@
 > *"Every Transaction. Every Alert. More Awareness."*
 
 Repository: `https://github.com/tantragroupofcompany/ALERT-TANTRA-APP`  
-Current Milestone: **PART 9 — Security, Privacy, Compliance, Testing & Audit (Localhost + GitHub Only — NO Vercel Deployment)** (builds on Parts 1–8)
+Current Milestone: **PART 10 — Final Production Readiness & Launch Preparation (Localhost + GitHub Only — NO Vercel Deployment)** (audits Parts 1–9; classification: **NOT READY FOR PRODUCTION** pending external credentials, PG SDK wiring, dependency upgrades, native mobile apps, and approvals)
 
 ---
 
@@ -182,6 +182,18 @@ See [`docs/PART-01-API.md`](docs/PART-01-API.md) for the complete endpoint refer
 - [Part 9 — RBAC Permission Matrix](docs/RBAC_PERMISSION_MATRIX.md)
 - [Part 9 — Compliance Readiness](docs/COMPLIANCE_READINESS.md)
 - [Part 9 — Environment Configuration](docs/ENVIRONMENT_CONFIGURATION.md)
+- [Part 10 — Final Project Status](docs/FINAL_PROJECT_STATUS.md)
+- [Part 10 — Final Feature Matrix](docs/FINAL_FEATURE_MATRIX.md)
+- [Part 10 — Final Test & Performance Report](docs/FINAL_TEST_REPORT.md)
+- [Part 10 — Release Readiness Report](docs/RELEASE_READINESS_REPORT.md)
+- [Part 10 — Final Security Status](docs/FINAL_SECURITY_STATUS.md)
+- [Part 10 — Bank & UPI Integration Readiness](docs/BANK_INTEGRATION_READINESS.md)
+- [Part 10 — Payment Gateway Readiness](docs/PAYMENT_GATEWAY_READINESS.md)
+- [Part 10 — Android Release Readiness](docs/ANDROID_RELEASE_READINESS.md)
+- [Part 10 — iOS Release Readiness](docs/IOS_RELEASE_READINESS.md)
+- [Part 10 — Production Deployment Guide](docs/PRODUCTION_DEPLOYMENT_GUIDE.md)
+- [Part 10 — Production Environment Checklist](docs/PRODUCTION_ENVIRONMENT_CHECKLIST.md)
+- [Part 10 — Remaining Actions](docs/REMAINING_ACTIONS.md)
 
 ---
 
