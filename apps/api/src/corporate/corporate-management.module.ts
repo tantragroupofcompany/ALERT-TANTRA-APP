@@ -212,6 +212,7 @@ export class CorporateManagementController {
   }
 
   @Get('announcements')
+  @RequirePermissions('corporate:employees:read')
   async listAnnouncements() {
     return okResponse(
       await this.prisma.corporateAnnouncement.findMany({
@@ -243,6 +244,7 @@ export class CorporateManagementController {
   }
 
   @Get('tasks')
+  @RequirePermissions('corporate:employees:read')
   async listTasks() {
     return okResponse(
       await this.prisma.corporateTask.findMany({

@@ -22,7 +22,7 @@ export class HealthController {
       environment: this.env.values.NODE_ENV,
       liveBankIntegrationsEnabled: this.env.values.BANK_LIVE_INTEGRATIONS_ENABLED,
       aaFrameworkEnabled: this.env.values.AA_FRAMEWORK_ENABLED,
-      milestone: 'PART_1_FOUNDATION',
+      milestone: 'PART_9_SECURITY_AUDIT',
     });
   }
 

@@ -71,8 +71,24 @@ export function PublicSiteLayout({
       <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">{children}</main>
 
       <footer className="border-t border-slate-200 bg-white py-8 px-4 text-center text-xs text-slate-500">
-        {BRAND.name} • {BRAND.organization} • {BRAND.positioning}. No unsupported bank coverage
-        claimed.
+        <div>
+          {BRAND.name} • {BRAND.organization} • {BRAND.positioning}. No unsupported bank coverage
+          claimed.
+        </div>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-4 text-slate-600">
+          <Link href="/privacy-policy" className="hover:text-[#1B3A6B] underline-offset-2 hover:underline">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="hover:text-[#1B3A6B] underline-offset-2 hover:underline">
+            Terms &amp; Conditions
+          </Link>
+          <Link href="/security-privacy" className="hover:text-[#1B3A6B] underline-offset-2 hover:underline">
+            Security &amp; Privacy
+          </Link>
+          <Link href="/contact" className="hover:text-[#1B3A6B] underline-offset-2 hover:underline">
+            Contact &amp; Grievance
+          </Link>
+        </div>
       </footer>
     </div>
   );

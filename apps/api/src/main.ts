@@ -1,8 +1,11 @@
 import 'dotenv/config';
+import { randomUUID } from 'node:crypto';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
+import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { BRAND } from '@alert-tantra/shared';
 import { AppModule } from './app.module';
@@ -10,12 +13,23 @@ import { EnvService } from './config/config.module';
 import { SafeExceptionFilter } from './common/http';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: ['error', 'warn', 'log'],
   });
 
   const env = app.get(EnvService);
   const logger = new Logger('Bootstrap');
+
+  // Hide Express fingerprint and enforce strict request body limits (SEC-001)
+  app.disable('x-powered-by');
+  app.useBodyParser('json', { limit: '1mb' });
+  app.useBodyParser('urlencoded', { extended: true, limit: '1mb' });
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const requestId = req.header('x-request-id') ?? randomUUID();
+    req.headers['x-request-id'] = requestId;
+    res.setHeader('X-Request-Id', requestId);
+    next();
+  });
 
   app.setGlobalPrefix(env.values.API_PREFIX);
   app.use(

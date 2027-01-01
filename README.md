@@ -4,7 +4,7 @@
 > *"Every Transaction. Every Alert. More Awareness."*
 
 Repository: `https://github.com/tantragroupofcompany/ALERT-TANTRA-APP`  
-Current Milestone: **PART 8 — Corporate Website, Executive Dashboards & Management System (Localhost + GitHub Only)** (builds on Parts 1–7)
+Current Milestone: **PART 9 — Security, Privacy, Compliance, Testing & Audit (Localhost + GitHub Only — NO Vercel Deployment)** (builds on Parts 1–8)
 
 ---
 
@@ -105,9 +105,9 @@ pnpm test
 ## Key Routes
 
 ### Web App (`apps/web`)
-- Corporate Landing Page: `/`
+- Corporate Website: `/`, `/about`, `/services`, `/how-it-works`, `/security-privacy`, `/pricing`, `/contact`, `/privacy-policy`, `/terms`
 - Customer App (15 Screens): `/app/splash`, `/app/welcome`, `/app/register`, `/app/mobile`, `/app/verify-otp`, `/app/login`, `/app/recovery`, `/app/dashboard`, `/app/banks`, `/app/transactions`, `/app/notifications`, `/app/subscription`, `/app/profile`, `/app/security`, `/app/support`
-- Corporate RBAC Portal: `/corporate`, `/corporate/login`
+- Corporate RBAC Portal: `/corporate`, `/corporate/login`, `/corporate/founder`, `/corporate/ceo`, `/corporate/chairman`, `/corporate/staff`, `/corporate/support`, `/corporate/reports`
 
 ### Backend API (`apps/api`)
 - Health: `GET /api/v1/health`, `GET /api/v1/health/ready`
@@ -171,6 +171,17 @@ See [`docs/PART-01-API.md`](docs/PART-01-API.md) for the complete endpoint refer
 - [Part 6 — API Documentation](docs/PART-06-API-DOCUMENTATION.md)
 - [Part 6 — Test Report](docs/PART-06-TEST-REPORT.md)
 - [Part 6 — Deployment](docs/PART-06-DEPLOYMENT.md)
+- [Part 9 — Security Policy](SECURITY.md)
+- [Part 9 — Security Audit Report](docs/SECURITY_AUDIT_REPORT.md)
+- [Part 9 — Privacy Policy](docs/PRIVACY_POLICY.md)
+- [Part 9 — Terms and Conditions](docs/TERMS_AND_CONDITIONS.md)
+- [Part 9 — Data Retention Policy](docs/DATA_RETENTION_POLICY.md)
+- [Part 9 — Incident Response Plan](docs/INCIDENT_RESPONSE_PLAN.md)
+- [Part 9 — Backup and Recovery](docs/BACKUP_AND_RECOVERY.md)
+- [Part 9 — API Security Guide](docs/API_SECURITY_GUIDE.md)
+- [Part 9 — RBAC Permission Matrix](docs/RBAC_PERMISSION_MATRIX.md)
+- [Part 9 — Compliance Readiness](docs/COMPLIANCE_READINESS.md)
+- [Part 9 — Environment Configuration](docs/ENVIRONMENT_CONFIGURATION.md)
 
 ---
 
