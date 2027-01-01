@@ -9,13 +9,18 @@ import {
   CreditCard,
   HelpCircle,
   History,
+  Home,
   LayoutDashboard,
   Lock,
+  Send,
   User,
 } from 'lucide-react';
 import { BrandLogo, PartOneNoticeBanner, StatusBadge } from './ui';
+import { MobileBottomNav } from './MobileBottomNav';
 
 const NAV_ITEMS = [
+  { href: '/app/home', label: 'Mobile Home', icon: Home },
+  { href: '/app/payments', label: 'Payments', icon: Send },
   { href: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/app/banks', label: 'Bank Accounts', icon: Building2 },
   { href: '/app/transactions', label: 'Transactions', icon: History },
@@ -109,7 +114,7 @@ export function CustomerShell({
         </aside>
 
         {/* Main */}
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+        <main className="flex-1 min-w-0 px-4 py-6 pb-24 sm:px-6 lg:px-10 lg:py-8 lg:pb-8">
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-white">{title}</h1>
@@ -128,6 +133,7 @@ export function CustomerShell({
           {children}
         </main>
       </div>
+      <MobileBottomNav />
     </div>
   );
 }

@@ -58,8 +58,8 @@ async function bootstrap() {
     SwaggerModule.setup('api/docs', app, document);
   }
 
-  await app.listen(env.values.API_PORT);
-  logger.log(`${BRAND.name} API listening on port ${env.values.API_PORT}/${env.values.API_PREFIX}`);
+  await app.listen(env.values.API_PORT, '0.0.0.0');
+  logger.log(`${BRAND.name} API listening on 0.0.0.0:${env.values.API_PORT}/${env.values.API_PREFIX}`);
 }
 
 void bootstrap();

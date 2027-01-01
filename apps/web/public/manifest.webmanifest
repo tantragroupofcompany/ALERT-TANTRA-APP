@@ -1,0 +1,19 @@
+{
+  "name": "ALERT TANTRA",
+  "short_name": "ALERT TANTRA",
+  "description": "Independent multi-bank transaction alert platform — Every Transaction. Every Alert. More Awareness.",
+  "start_url": "/app/home",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070d19",
+  "theme_color": "#1B3A6B",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

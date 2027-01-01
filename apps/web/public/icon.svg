@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ALERT TANTRA">
+  <rect width="512" height="512" rx="112" fill="#1B3A6B"/>
+  <path d="M256 76L408 134v114c0 97-64 167-152 198-88-31-152-101-152-198V134L256 76z" fill="#0f2547" stroke="#f97316" stroke-width="18"/>
+  <path d="M256 172c-34 0-60 27-60 61v44l-22 30v12h164v-12l-22-30v-44c0-34-26-61-60-61z" fill="#10b981"/>
+  <circle cx="256" cy="340" r="18" fill="#f97316"/>
+</svg>

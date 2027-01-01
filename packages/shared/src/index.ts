@@ -7,4 +7,5 @@ export * from './events';
 export * from './transactions';
 export * from './notifications';
 export * from './subscriptions';
+export * from './upi';
 export * from './api';

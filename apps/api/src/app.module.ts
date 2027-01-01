@@ -20,6 +20,7 @@ import { TransactionProcessingModule } from './transaction-processing/transactio
 import { NotificationsModule } from './notifications/notifications.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
 import { PaymentsModule } from './payments/payments.module';
+import { UpiPaymentsModule } from './upi-payments/upi-payments.module';
 import { CorporateModule } from './corporate/corporate.module';
 import { CorporateManagementModule } from './corporate/corporate-management.module';
 import { SupportModule } from './support/support.module';
@@ -55,6 +56,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     NotificationsModule,
     SubscriptionsModule,
     PaymentsModule,
+    UpiPaymentsModule,
     CorporateModule,
     CorporateManagementModule,
     SupportModule,

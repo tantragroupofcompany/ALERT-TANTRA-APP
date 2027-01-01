@@ -194,6 +194,7 @@ See [`docs/PART-01-API.md`](docs/PART-01-API.md) for the complete endpoint refer
 - [Part 10 — Production Deployment Guide](docs/PRODUCTION_DEPLOYMENT_GUIDE.md)
 - [Part 10 — Production Environment Checklist](docs/PRODUCTION_ENVIRONMENT_CHECKLIST.md)
 - [Part 10 — Remaining Actions](docs/REMAINING_ACTIONS.md)
+- [Mobile App, PWA & UPI Payment Readiness](docs/MOBILE_AND_UPI_READINESS.md)
 
 ---
 

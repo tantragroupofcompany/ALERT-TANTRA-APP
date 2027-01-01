@@ -333,6 +333,10 @@ model User {
   notifications           Notification[]
   subscriptions       Subscription[]
   payments            Payment[]
+  paymentBeneficiaries PaymentBeneficiary[]
+  paymentRequests     PaymentRequest[]
+  upiPayments         UpiPayment[]
+  paymentQrs          PaymentQr[]
   supportTickets      SupportTicket[]
   securityEvents      SecurityEvent[]
 
@@ -2058,4 +2062,123 @@ model IdempotencyKey {
   @@unique([scope, key])
   @@index([expiresAt])
   @@map("idempotency_keys")
+}
+
+// ----------------------------------------------------------------------------
+// Part 11 — Mobile UPI Payments, Beneficiaries, Requests, QR & Receipts
+// ZERO UPI PIN, ATM PIN, card PIN, or bank password fields stored.
+// ----------------------------------------------------------------------------
+
+enum UpiPaymentStatus {
+  CREATED
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+  CANCELLED
+  EXPIRED
+  REFUNDED
+}
+
+enum UpiPaymentDirection {
+  SEND
+  RECEIVE
+}
+
+model PaymentBeneficiary {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  displayName  String   @map("display_name") @db.VarChar(100)
+  upiId        String   @map("upi_id") @db.VarChar(130)
+  mobileMasked String?  @map("mobile_masked") @db.VarChar(24)
+  isVerified   Boolean  @default(false) @map("is_verified")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, upiId])
+  @@index([userId])
+  @@map("payment_beneficiaries")
+}
+
+model PaymentRequest {
+  id           String           @id @default(uuid()) @db.Uuid
+  userId       String           @map("user_id") @db.Uuid
+  payerUpiId   String?          @map("payer_upi_id") @db.VarChar(130)
+  amount       Decimal          @db.Decimal(18, 2)
+  amountPaise  BigInt           @map("amount_paise")
+  currency     String           @default("INR") @db.VarChar(3)
+  note         String?          @db.VarChar(120)
+  status       UpiPaymentStatus @default(PENDING)
+  providerCode String           @default("NONE") @map("provider_code") @db.VarChar(40)
+  providerRef  String?          @unique @map("provider_ref") @db.VarChar(120)
+  expiresAt    DateTime         @map("expires_at")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([expiresAt])
+  @@map("payment_requests")
+}
+
+model UpiPayment {
+  id                 String              @id @default(uuid()) @db.Uuid
+  userId             String              @map("user_id") @db.Uuid
+  direction          UpiPaymentDirection
+  counterpartyUpiId  String              @map("counterparty_upi_id") @db.VarChar(130)
+  counterpartyName   String?             @map("counterparty_name") @db.VarChar(100)
+  amount             Decimal             @db.Decimal(18, 2)
+  amountPaise        BigInt              @map("amount_paise")
+  currency           String              @default("INR") @db.VarChar(3)
+  note               String?             @db.VarChar(120)
+  status             UpiPaymentStatus    @default(CREATED)
+  providerCode       String              @default("NONE") @map("provider_code") @db.VarChar(40)
+  providerPaymentRef String?             @unique @map("provider_payment_ref") @db.VarChar(120)
+  idempotencyKey     String              @unique @map("idempotency_key") @db.VarChar(140)
+  isSandbox          Boolean             @default(true) @map("is_sandbox")
+  failureReason      String?             @map("failure_reason") @db.VarChar(300)
+  verifiedAt         DateTime?           @map("verified_at")
+  createdAt          DateTime            @default(now()) @map("created_at")
+  updatedAt          DateTime            @updatedAt @map("updated_at")
+
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  receipts PaymentReceipt[]
+
+  @@index([userId, direction, status])
+  @@index([createdAt])
+  @@map("upi_payments")
+}
+
+model PaymentQr {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  upiId         String?   @map("upi_id") @db.VarChar(130)
+  amount        Decimal?  @db.Decimal(18, 2)
+  note          String?   @db.VarChar(120)
+  isProvisioned Boolean   @default(false) @map("is_provisioned")
+  providerCode  String    @default("NONE") @map("provider_code") @db.VarChar(40)
+  expiresAt     DateTime? @map("expires_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("payment_qrs")
+}
+
+model PaymentReceipt {
+  id            String   @id @default(uuid()) @db.Uuid
+  upiPaymentId  String   @map("upi_payment_id") @db.Uuid
+  receiptNumber String   @unique @map("receipt_number") @db.VarChar(60)
+  amount        Decimal  @db.Decimal(18, 2)
+  currency      String   @default("INR") @db.VarChar(3)
+  issuedAt      DateTime @default(now()) @map("issued_at")
+
+  upiPayment UpiPayment @relation(fields: [upiPaymentId], references: [id], onDelete: Cascade)
+
+  @@index([upiPaymentId])
+  @@map("payment_receipts")
 }
